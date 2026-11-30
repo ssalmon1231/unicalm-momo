@@ -4,12 +4,12 @@
 
 ## Luật bắt buộc
 - **Chỉ sửa file thuộc quyền của người đang làm** (bảng "Ai sở hữu file nào" trong README). Cần đổi file của người khác → dừng lại, nói với người dùng để nhắn chủ file.
-- `src/types/index.ts` là hợp đồng chung (chủ: Người 2). Sau tag `contract-v1` chỉ được THÊM, không đổi tên/xóa; mọi thay đổi là PR riêng `contract/...`.
+- `src/types/index.ts` là hợp đồng chung (chủ: Vỹ). Sau tag `contract-v1` chỉ được THÊM, không đổi tên/xóa; mọi thay đổi là PR riêng `contract/...`.
 - UI chỉ gọi `apiClient.*` (src/lib/apiClient.ts) và `useDemo()` (src/components/providers/DemoProvider.tsx). Không gọi `fetch` hay Supabase trực tiếp trong component.
 - **Mọi con số tiền/ngày/bữa/điểm do `src/lib/dominoEngine.ts` tính**, không bao giờ lấy từ Gemini.
 - Mọi chữ hiển thị trên UI là tiếng Việt. Tiền là số nguyên VND, hiển thị dạng `950.000đ`.
 - Không commit `.env*` (trừ `.env.example`) hay bất kỳ key nào.
-- Không thêm dependency trong PR tính năng; cần thư viện mới → PR riêng `chore/deps-...` chỉ gồm package.json + package-lock.json (chủ: Người 3).
+- Không thêm dependency trong PR tính năng; cần thư viện mới → PR riêng `chore/deps-...` chỉ gồm package.json + package-lock.json (chủ: Tuấn).
 
 ## Lệnh
 - `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`

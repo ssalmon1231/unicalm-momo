@@ -1,9 +1,9 @@
 /**
  * HỢP ĐỒNG DỮ LIỆU DÙNG CHUNG — src/types/index.ts
- * Chủ file: Người 2 (AI Core & Backend). Nguồn: Blueprint mục A4.
+ * Chủ file: Vỹ (AI Core & Backend). Nguồn: Blueprint mục A4.
  * Chỉ chứa type, không có logic. Sau tag contract-v1 (20:00 30/11): chỉ THÊM, không đổi tên/xóa.
- * Mọi thay đổi = PR riêng tên contract/..., bắt buộc Người 2 duyệt.
- * DB dùng snake_case, TypeScript dùng camelCase; chuyển đổi trong src/lib/mappers.ts (Người 3).
+ * Mọi thay đổi = PR riêng tên contract/..., bắt buộc Vỹ duyệt.
+ * DB dùng snake_case, TypeScript dùng camelCase; chuyển đổi trong src/lib/mappers.ts (Tuấn).
  */
 
 // ===== Primitive =====
@@ -190,7 +190,7 @@ export interface ApproveInterventionResponse { intervention: Intervention; profi
 // ===== POST /api/demo/reset =====
 export interface DemoResetRequest { sessionId?: UUID }
 export interface DemoResetResponse { sessionId: UUID; seededAt: ISODateTime; counts: { profiles: number; transactions: number; bills: number; alerts: number } }
-// ===== Bổ sung cho seed / mock (ngoài A4, Người 2 rà lại trước contract-v1) =====
+// ===== Bổ sung cho seed / mock (ngoài A4, Vỹ rà lại trước contract-v1) =====
 export interface VelocityPoint { minute: string; bnplOrders: number; gmv: VND } // minute: 'HH:mm' theo giờ VN
 export interface ScamSample {
   id: 'fake-shipper' | 'bnpl-cashout'; labelVi: string; text: string; imageUrl: string;

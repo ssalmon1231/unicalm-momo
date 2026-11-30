@@ -12,4 +12,4 @@
 - [ ] Chỉ sửa file của mình (xem bảng sở hữu trong README)
 - [ ] `npm run lint && npm run typecheck && npm test` xanh
 - [ ] PR dưới ~400 dòng, đã `git pull --rebase origin main`
-- [ ] Nếu đụng `src/types/index.ts`: đã nhờ Người 2 duyệt
+- [ ] Nếu đụng `src/types/index.ts`: đã nhờ Vỹ duyệt

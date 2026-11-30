@@ -1,5 +1,5 @@
 /**
- * Reducer trạng thái demo (Người 3). Dùng chung cho chế độ mock và Realtime thật.
+ * Reducer trạng thái demo (Tuấn). Dùng chung cho chế độ mock và Realtime thật.
  * Upsert theo id, bỏ bản cũ hơn theo updatedAt (Realtime và polling có thể giao trùng).
  */
 import type {

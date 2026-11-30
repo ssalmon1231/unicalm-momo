@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-// Chủ file: Người 3.
+// Chủ file: Tuấn.
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)]">

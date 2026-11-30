@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useDemo } from '@/components/providers/DemoProvider';
 
-// Chủ file: Người 3 — D2-07. Placeholder: bảng tài khoản bị gắn cờ xếp theo điểm.
+// Chủ file: Tuấn — D2-07. Placeholder: bảng tài khoản bị gắn cờ xếp theo điểm.
 export function WorkspaceRadar() {
   const { state } = useDemo();
   const rows = [...state.alerts].sort((a, b) => b.chronicScore - a.chronicScore);
@@ -25,7 +25,7 @@ export function WorkspaceRadar() {
           ))}
         </tbody>
       </table>
-      <p className="text-xs text-slate-400">TODO Người 3: KpiTiles, VelocityChart 23:50–00:10 (D2-07)</p>
+      <p className="text-xs text-slate-400">TODO Tuấn: KpiTiles, VelocityChart 23:50–00:10 (D2-07)</p>
     </section>
   );
 }

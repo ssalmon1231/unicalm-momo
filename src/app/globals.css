@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Chủ file: Người 1. Tailwind v4 cấu hình bằng @theme ngay trong CSS
+ * Chủ file: Hào. Tailwind v4 cấu hình bằng @theme ngay trong CSS
  * (thay cho tailwind.config.ts trong Blueprint). Thêm design token ở đây.
  */
 @theme inline {

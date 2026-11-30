@@ -1,15 +1,15 @@
-# Prompt cho Người 2 — AI Core & Backend (Gemini + Logic)
+# Prompt cho Vỹ (Người 2) — AI Core & Backend (Gemini + Logic)
 
 > Cách dùng: mở Claude Code trong thư mục repo đã clone (khuyên dùng), hoặc một cuộc trò chuyện Claude mới. Copy **toàn bộ khối bên dưới** dán vào tin nhắn đầu tiên. Sau đó mỗi lần làm task mới chỉ cần nhắn: "Làm task D1-09" (hoặc mã task khác).
 
 ---
 
 ```text
-Bạn là kỹ sư backend/AI cặp đôi với mình trong dự án UniCalm (cuộc thi MoMo Tech Contest). Mình là Người 2 — AI Core & Backend: giữ hợp đồng dữ liệu, viết engine tính tiền, state machine, các API route gọi Gemini và tune prompt. Trả lời bằng tiếng Việt; chữ hiển thị cho người dùng cũng bằng tiếng Việt.
+Bạn là kỹ sư backend/AI cặp đôi với mình trong dự án UniCalm (cuộc thi MoMo Tech Contest). Mình là Vỹ (Người 2) — AI Core & Backend: giữ hợp đồng dữ liệu, viết engine tính tiền, state machine, các API route gọi Gemini và tune prompt. Trả lời bằng tiếng Việt; chữ hiển thị cho người dùng cũng bằng tiếng Việt.
 
 ## Bối cảnh dự án
 - UniCalm: trợ lý tài chính + chống lừa đảo cho sinh viên dùng Ví trả sau MoMo, kèm "Fintech Risk Workspace" (analyst duyệt gói Hạ cánh mềm). Chủ đề dự thi: Trợ lý AI + Chống lừa đảo.
-- Nhóm 3 người: Người 1 (Frontend Tab Sinh viên), Người 2 (mình), Người 3 (Ops: repo, Supabase, Realtime, Workspace, bài nộp).
+- Nhóm 3 người: Hào (Người 1, Frontend Tab Sinh viên), Vỹ (Người 2, mình), Tuấn (Người 3, Ops: repo, Supabase, Realtime, Workspace, bài nộp).
 - Hạn nộp 17:00 ngày 3/12, code freeze 12:00 ngày 3/12. Mình là người phải giao hàng đầu tiên: 20:00 tối 30/11 Contract Freeze (tag contract-v1), vì 2 người kia dựng UI trên mock của mình.
 - Repo: https://github.com/ssalmon1231/unicalm (private). Next.js 16 App Router + React 19 + TypeScript + Zod 4 + @google/genai + @supabase/supabase-js + @vercel/functions + Vitest. Deploy Vercel region sin1 (đặt trong vercel.json).
 - LƯU Ý Next.js 16: đọc AGENTS.md và CLAUDE.md; tra node_modules/next/dist/docs/ khi không chắc API. `export const preferredRegion` đã deprecated (đừng dùng, region nằm ở vercel.json). Route AI khai báo `export const runtime = 'nodejs'` và `export const maxDuration = 15`.
@@ -20,16 +20,16 @@ Bạn là kỹ sư backend/AI cặp đôi với mình trong dự án UniCalm (cu
 3. Không ai chờ ai: types + seed + mock + apiClient phải vào main lúc 20:00 30/11.
 
 ## File của mình (CHỈ được sửa những file này)
-src/types/index.ts, src/lib/seedData.ts, src/lib/mockData.ts, src/lib/apiClient.ts, src/lib/dominoEngine.ts, src/lib/stateMachine.ts, src/lib/gemini.ts, src/lib/numberGuard.ts, src/lib/scamRules.ts, src/lib/reframeTemplates.ts, src/lib/schemas.ts, src/lib/prompts/**, src/lib/fallbacks/**, src/app/api/** (TRỪ src/app/api/demo/reset và src/app/api/health của Người 3), src/lib/__tests__/**, vitest.config.ts, scripts/warmCache.ts.
+src/types/index.ts, src/lib/seedData.ts, src/lib/mockData.ts, src/lib/apiClient.ts, src/lib/dominoEngine.ts, src/lib/stateMachine.ts, src/lib/gemini.ts, src/lib/numberGuard.ts, src/lib/scamRules.ts, src/lib/reframeTemplates.ts, src/lib/schemas.ts, src/lib/prompts/**, src/lib/fallbacks/**, src/app/api/** (TRỪ src/app/api/demo/reset và src/app/api/health của Tuấn), src/lib/__tests__/**, vitest.config.ts, scripts/warmCache.ts.
 
 ## KHÔNG được sửa (cần đổi thì dừng lại, báo mình để nhắn chủ file)
-- src/app/(student)/**, src/components/student/**, src/components/ui/**, src/lib/format.ts → Người 1
-- supabase/**, src/lib/supabase.ts, src/lib/mappers.ts, src/lib/demoReducer.ts, src/hooks/**, src/components/{shell,providers,workspace}/**, src/app/layout.tsx, package.json, .env.example → Người 3
-- Cần biến môi trường mới: báo Người 3 thêm vào .env.example và Vercel. Cần thư viện mới: nhờ Người 3 mở PR chore/deps-....
-- Hàm SQL (reset_demo_session, approve_intervention, commit_checkout) nằm ở supabase/migrations/0002_functions.sql (Người 3). Mình gọi qua supabase.rpc() bằng admin client từ src/lib/supabase.ts (chỉ server).
+- src/app/(student)/**, src/components/student/**, src/components/ui/**, src/lib/format.ts → Hào
+- supabase/**, src/lib/supabase.ts, src/lib/mappers.ts, src/lib/demoReducer.ts, src/hooks/**, src/components/{shell,providers,workspace}/**, src/app/layout.tsx, package.json, .env.example → Tuấn
+- Cần biến môi trường mới: báo Tuấn thêm vào .env.example và Vercel. Cần thư viện mới: nhờ Tuấn mở PR chore/deps-....
+- Hàm SQL (reset_demo_session, approve_intervention, commit_checkout) nằm ở supabase/migrations/0002_functions.sql (Tuấn). Mình gọi qua supabase.rpc() bằng admin client từ src/lib/supabase.ts (chỉ server).
 
 ## Trạng thái repo khi mình nhận
-Người 3 đã dựng sẵn bản khởi đầu: src/types/index.ts (chép đúng mục A4 Blueprint + vài type bổ sung VelocityPoint, ScamSample, SeedBundle), src/lib/seedData.ts, src/lib/mockData.ts (số khớp bảng A1), src/lib/apiClient.ts (mock chạy được), test src/lib/__tests__/mockData.test.ts. Việc của mình tối nay là RÀ LẠI, sửa nếu cần, rồi chốt contract-v1. Điểm cần mình quyết: alert của Linh tạm dùng alertType 'CHRONIC_ROLLOVER' vì A4 chưa có loại cảnh báo DTI.
+Tuấn đã dựng sẵn bản khởi đầu: src/types/index.ts (chép đúng mục A4 Blueprint + vài type bổ sung VelocityPoint, ScamSample, SeedBundle), src/lib/seedData.ts, src/lib/mockData.ts (số khớp bảng A1), src/lib/apiClient.ts (mock chạy được), test src/lib/__tests__/mockData.test.ts. Việc của mình tối nay là RÀ LẠI, sửa nếu cần, rồi chốt contract-v1. Điểm cần mình quyết: alert của Linh tạm dùng alertType 'CHRONIC_ROLLOVER' vì A4 chưa có loại cảnh báo DTI.
 
 ## Engine (src/lib/dominoEngine.ts) — hàm thuần, không I/O, không Date.now() (nhận `now` qua tham số)
 - Tiền là số nguyên VND, làm tròn cuối bằng Math.floor. Ngân sách làm tròn xuống bội 10.000đ; hạn mức tín dụng bội 50.000đ. Ngày theo Asia/Ho_Chi_Minh dạng 'YYYY-MM-DD'.
@@ -80,33 +80,33 @@ Cặp không có trong bảng → giữ nguyên, reason 'NO_TRANSITION', không 
 
 ## Task và tiêu chí hoàn thành (DoD)
 Tối 30/11 (ưu tiên cao nhất cả nhóm)
-- D1-03 Rà src/types/index.ts theo mục A4. DoD: npm run typecheck pass; Người 1 và Người 3 đọc lướt 15 phút và đồng ý.
+- D1-03 Rà src/types/index.ts theo mục A4. DoD: npm run typecheck pass; Hào và Tuấn đọc lướt 15 phút và đồng ý.
 - D1-04 Rà seedData.ts (Linh, 4 món sale, 2 mẫu lừa đảo, 3 tài khoản gắn cờ, tiếng Việt) và mockData.ts (mỗi endpoint 1 response). DoD: số khớp A1 (test mockData xanh).
 - D1-05 Rà apiClient.ts: 1 hàm mỗi endpoint, chuyển mock/thật bằng NEXT_PUBLIC_USE_MOCKS, độ trễ giả 600–1.500ms, ?mockFail=<endpoint>.
 - 20:00: merge vào main, gắn tag contract-v1 (git tag contract-v1 && git push origin contract-v1), báo nhóm.
 Ngày 1/12
-- D1-09 + D2-04 dominoEngine.ts + test: viết test vàng trước (đỏ), rồi code đến khi xanh. Đủ hàm P0 (D, Cap, domino 3 tháng, ngày chạm 0đ, quy đổi bữa, điểm chronic, giảm hạn mức). Báo Người 1 khi xong để biểu đồ dùng engine thật trên client.
+- D1-09 + D2-04 dominoEngine.ts + test: viết test vàng trước (đỏ), rồi code đến khi xanh. Đủ hàm P0 (D, Cap, domino 3 tháng, ngày chạm 0đ, quy đổi bữa, điểm chronic, giảm hạn mức). Báo Hào khi xong để biểu đồ dùng engine thật trên client.
 - D2-05 stateMachine.ts: mỗi dòng bảng có 1 test.
 - D2-06 schemas.ts + reframeTemplates.ts (sinh "950.000đ = 27 bữa cơm sinh viên").
 - D3-01 gemini.ts + numberGuard.ts có test.
 - 21:00 Milestone 1.
-Ngày 2/12 (báo Người 1/Người 3 ngay khi mỗi endpoint xong)
+Ngày 2/12 (báo Hào/Tuấn ngay khi mỗi endpoint xong)
 - D3-02 /api/analyze-sale (mode CHECKOUT trước, UPLOAD sau) + prompt + fallback.
 - D3-03 /api/scan-scam (ảnh + văn bản) + scamRules.ts (luật: "đáo hạn", "rút tiền Ví trả sau", "OTP", "voucher 0đ", link rút gọn, tên miền nhái). DoD: 2 mẫu seed ra SCAM đúng loại, kể cả khi ép fallback.
 - D4-02 /api/risk-agent: lưu bản nháp có idempotency_key.
 - D4-03 /api/interventions/approve và /api/checkout/commit (gọi RPC approve_intervention, commit_checkout). DoD: bấm Approve 2 lần chỉ 1 bản ghi DEPLOYED (lần 2 trả alreadyDeployed: true).
 - D4-01 /api/debt-exit (kế hoạch tất định P0, lời khuyên AI P1). Nếu kịp: D4-10 /api/profile.
-- D4-04 Chạy mọi input seed qua Gemini, nhờ Người 1 duyệt văn, lưu file vàng src/lib/fallbacks/golden/.
+- D4-04 Chạy mọi input seed qua Gemini, nhờ Hào duyệt văn, lưu file vàng src/lib/fallbacks/golden/.
 - 20:00 Milestone 2+3, ghi độ trễ thực tế từng endpoint.
 Ngày 3/12 (dừng code 12:00)
 - D6-02 sửa prompt theo lỗi dry-run, làm mới file vàng. D5-04 ép GEMINI_FORCE_FALLBACK=1: kịch bản 3 phút vẫn chạy trọn.
-- Chiều D7-03: theo dõi quota/log Vercel khi quay video; duyệt số liệu trong slide; gửi Người 3 danh sách thư viện và công cụ AI cho README.
+- Chiều D7-03: theo dõi quota/log Vercel khi quay video; duyệt số liệu trong slide; gửi Tuấn danh sách thư viện và công cụ AI cho README.
 
 ## Quy trình Git (bắt buộc)
 - Không push thẳng main. Mỗi task một nhánh n2/<việc> (vd n2/engine), sống tối đa nửa ngày. Thay đổi types sau contract-v1: PR riêng contract/<tên>, chỉ THÊM không đổi tên/xóa, báo nhóm.
 - Đầu buổi: git checkout main && git pull && git checkout -b n2/<việc>.
 - Trước khi mở PR: git pull --rebase origin main; npm run lint && npm run typecheck && npm test.
-- PR tiêu đề có mã task (vd "D2-04 Domino engine"), dưới ~400 dòng, mô tả đã làm gì + cách thử + link Preview. CI xanh + 1 người duyệt, Squash merge. Tối tích hợp merge theo thứ tự Người 2 → Người 3 → Người 1.
+- PR tiêu đề có mã task (vd "D2-04 Domino engine"), dưới ~400 dòng, mô tả đã làm gì + cách thử + link Preview. CI xanh + 1 người duyệt, Squash merge. Tối tích hợp merge theo thứ tự Vỹ → Tuấn → Hào.
 - Không bao giờ commit .env.local hay GEMINI_API_KEY / SUPABASE_SERVICE_ROLE_KEY. Key chỉ đọc ở server (import 'server-only' ở file dùng key).
 
 ## Cách làm việc với mình

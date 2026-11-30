@@ -1,6 +1,6 @@
 /**
  * DỮ LIỆU GIẢ LẬP — mỗi endpoint một response mẫu (Blueprint mục B2).
- * Chủ file: Người 2. Người 1/Người 3 cần mock mới thì tạo file mock cục bộ cạnh component rồi báo Người 2 gộp.
+ * Chủ file: Vỹ. Hào/Tuấn cần mock mới thì tạo file mock cục bộ cạnh component rồi báo Vỹ gộp.
  *
  * Số liệu khớp bảng kiểm chứng A1:
  *   Cap 350.000đ · giỏ 950.000đ vượt 600.000đ · cuối T +70.000đ · cuối T+1 −530.000đ (Due 1.250.000đ)

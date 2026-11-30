@@ -1,4 +1,4 @@
-// Chủ file: Người 3 — D3-08. Bản khởi đầu trả mock; sẽ gọi RPC reset_demo_session với seedData.
+// Chủ file: Tuấn — D3-08. Bản khởi đầu trả mock; sẽ gọi RPC reset_demo_session với seedData.
 import type { ApiResponse, DemoResetResponse } from '@/types';
 import { mockDemoReset } from '@/lib/mockData';
 

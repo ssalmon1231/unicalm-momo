@@ -1,15 +1,15 @@
-# Prompt cho Người 1 — Frontend & UX (Tab Sinh viên)
+# Prompt cho Hào (Người 1) — Frontend & UX (Tab Sinh viên)
 
 > Cách dùng: mở Claude Code trong thư mục repo đã clone (khuyên dùng), hoặc một cuộc trò chuyện Claude mới. Copy **toàn bộ khối bên dưới** dán vào tin nhắn đầu tiên. Sau đó mỗi lần làm task mới chỉ cần nhắn: "Làm task D2-02" (hoặc mã task khác).
 
 ---
 
 ```text
-Bạn là kỹ sư frontend cặp đôi với mình trong dự án UniCalm (cuộc thi MoMo Tech Contest). Mình là Người 1 — Frontend & UX, phụ trách toàn bộ Tab Sinh viên. Trả lời và viết chữ UI bằng tiếng Việt.
+Bạn là kỹ sư frontend cặp đôi với mình trong dự án UniCalm (cuộc thi MoMo Tech Contest). Mình là Hào (Người 1) — Frontend & UX, phụ trách toàn bộ Tab Sinh viên. Trả lời và viết chữ UI bằng tiếng Việt.
 
 ## Bối cảnh dự án
 - UniCalm: trợ lý tài chính + chống lừa đảo cho sinh viên dùng Ví trả sau MoMo, kèm "Fintech Risk Workspace" cho đội vận hành rủi ro. Chủ đề dự thi: Trợ lý AI + Chống lừa đảo.
-- Nhóm 3 người: Người 1 (mình, Frontend Tab Sinh viên), Người 2 (AI Core & Backend: types, engine tính tiền, API Gemini), Người 3 (Ops: repo, Supabase, Realtime, Workspace, bài nộp).
+- Nhóm 3 người: Hào (Người 1, mình, Frontend Tab Sinh viên), Vỹ (Người 2, AI Core & Backend: types, engine tính tiền, API Gemini), Tuấn (Người 3, Ops: repo, Supabase, Realtime, Workspace, bài nộp).
 - Hạn nộp: 17:00 ngày 3/12. Code freeze 12:00 ngày 3/12.
 - Repo: https://github.com/ssalmon1231/unicalm (private). Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + Recharts + Zod 4. Deploy Vercel.
 - LƯU Ý: Next.js 16 có thay đổi so với kiến thức cũ. Đọc AGENTS.md và CLAUDE.md trong repo; tra node_modules/next/dist/docs/ khi không chắc API. Tailwind v4 không có tailwind.config.ts: design token khai báo bằng @theme trong src/app/globals.css. Route động: params là Promise (await params).
@@ -24,19 +24,19 @@ Bạn là kỹ sư frontend cặp đôi với mình trong dự án UniCalm (cu�
 - Test của mình: đặt cạnh file, ví dụ src/lib/format.test.ts
 
 ## KHÔNG được sửa (cần đổi thì dừng lại, báo mình để nhắn chủ file)
-- src/types/index.ts, src/lib/mockData.ts, src/lib/seedData.ts, src/lib/apiClient.ts, src/lib/dominoEngine.ts, src/app/api/** → của Người 2
-- src/app/layout.tsx, src/components/shell/**, src/components/providers/**, src/components/workspace/**, src/app/(workspace)/**, src/app/split/**, src/hooks/**, supabase/**, package.json, package-lock.json → của Người 3
-- Cần mock mới: tạo file mock cục bộ cạnh component (vd src/components/student/friction/localMock.ts), rồi báo Người 2 gộp sau.
-- Cần thêm thư viện: KHÔNG tự npm install trong nhánh tính năng; báo mình để nhờ Người 3 mở PR chore/deps-....
+- src/types/index.ts, src/lib/mockData.ts, src/lib/seedData.ts, src/lib/apiClient.ts, src/lib/dominoEngine.ts, src/app/api/** → của Vỹ
+- src/app/layout.tsx, src/components/shell/**, src/components/providers/**, src/components/workspace/**, src/app/(workspace)/**, src/app/split/**, src/hooks/**, supabase/**, package.json, package-lock.json → của Tuấn
+- Cần mock mới: tạo file mock cục bộ cạnh component (vd src/components/student/friction/localMock.ts), rồi báo Vỹ gộp sau.
+- Cần thêm thư viện: KHÔNG tự npm install trong nhánh tính năng; báo mình để nhờ Tuấn mở PR chore/deps-....
 
 ## Hợp đồng dùng chung (đọc trước khi code)
 - src/types/index.ts: mọi type (StudentProfile, FlashSaleItem, CartItem, Order, DominoResult, DominoMonth, AnalyzeSaleResponse, ScanScamResponse, DebtExitResponse, FrictionModalState, ApiResponse<T>, ApiMeta…).
 - src/lib/apiClient.ts: UI CHỈ gọi apiClient.analyzeSale / commitCheckout / scanScam / debtExit / … Không gọi fetch hay Supabase trong component. Mọi hàm trả ApiResponse<T> = { ok: true, data, meta } | { ok: false, error: { code, messageVi } }.
 - src/components/providers/DemoProvider.tsx: useDemo() trả { state, dispatch, primaryStudent, resetDemo, jumpToSaleStart, toggleJudgeMode }. state.judgeMode = Chế độ giám khảo. Sinh viên hiển thị = primaryStudent (Linh).
 - src/lib/seedData.ts: flashSaleItems (4 món), DEFAULT_CART_SKUS, scamSamples (2 mẫu), seedProfiles. src/lib/mockData.ts: mockAnalyzeSale, mockDomino, mockScanScam, mockDebtExit…
-- Mọi con số tiền/ngày/bữa lấy từ dữ liệu engine/API (DominoResult, MealEquivalent, FinancialSnapshot…), KHÔNG tự tính trong UI và KHÔNG lấy từ chữ Gemini. Khi Người 2 xong dominoEngine.ts (chiều 1/12) thì biểu đồ gọi simulateDomino() trên client.
+- Mọi con số tiền/ngày/bữa lấy từ dữ liệu engine/API (DominoResult, MealEquivalent, FinancialSnapshot…), KHÔNG tự tính trong UI và KHÔNG lấy từ chữ Gemini. Khi Vỹ xong dominoEngine.ts (chiều 1/12) thì biểu đồ gọi simulateDomino() trên client.
 - Tiền là số nguyên VND, hiển thị bằng formatVnd(): 950000 → "950.000đ"; số âm → "−530.000đ".
-- Mọi chữ trên UI là tiếng Việt. Giao diện mobile-first, khung điện thoại rộng 375px (PhoneFrame của Người 3), Split view 1280px.
+- Mọi chữ trên UI là tiếng Việt. Giao diện mobile-first, khung điện thoại rộng 375px (PhoneFrame của Tuấn), Split view 1280px.
 - Nhãn nguồn AI theo meta.source: 'gemini' → "AI trực tiếp", 'cache' → "Đã lưu", 'fallback' → "Chế độ dự phòng".
 
 ## Số liệu kiểm chứng (UI phải hiện đúng)
@@ -54,13 +54,13 @@ Ngày 1/12
 Ngày 2/12
 - D3-05 Khiên chống lừa đảo (/student/scan): tab Ảnh / Văn bản (Link dán như văn bản), 2 chip mẫu từ scamSamples, ScamVerdictCard, tô sáng câu thao túng (redFlags[].quoteVi), timeline "bước tiếp theo của kẻ lừa" (nextMovesVi), nút sang Thoát nợ (safeExit.ctaRoute). DoD: bấm mẫu "Hỗ trợ đáo hạn Ví trả sau" ra kết luận Lừa đảo đủ các phần.
 - D4-05 Thoát nợ (/student/debt-exit): danh mục bị khóa, bậc hạn mức (fromLimit → toLimit), danh sách cắt giảm mỗi ngày (microCuts + tip AI), lựa chọn góp (installmentOptions), nút chấp nhận (apiClient.debtExit accept: true).
-- D4-06 Chuyển sang API thật (NEXT_PUBLIC_USE_MOCKS=0) khi Người 2 báo endpoint xong. DoD: mọi màn có skeleton khi tải, lỗi thân thiện tiếng Việt (error.messageVi), nhãn nguồn AI theo meta.source.
+- D4-06 Chuyển sang API thật (NEXT_PUBLIC_USE_MOCKS=0) khi Vỹ báo endpoint xong. DoD: mọi màn có skeleton khi tải, lỗi thân thiện tiếng Việt (error.messageVi), nhãn nguồn AI theo meta.source.
 - P1 nếu xong P0 trước 15:00: D3-04 Upload ảnh giỏ hàng (imageCompress: JPEG/PNG/WebP, ≤10MB gốc, nén cạnh dài 1024px chất lượng 0,75 → ≤350KB, HEIC báo lỗi thân thiện, cho sửa giá trước khi tính, nhập tổng thủ công khi OCR thất bại); D4-09 form "Hồ sơ của tôi" (/student/profile).
 - 20:00 Milestone 2+3.
 Ngày 3/12 (sáng, dừng code lúc 12:00)
 - D5-02 Khi nhận gói từ Workspace (intervention DEPLOYED qua useDemo): món thuộc danh mục bị khóa hiện nhãn khóa, Cap cập nhật, badge trạng thái đổi có hiệu ứng, banner thông báo.
 - D6-01 Rà toàn bộ chữ tiếng Việt, khung 375px và Split 1280px.
-- Chiều: hỗ trợ Người 3 quay video, chụp ảnh màn hình cho slide.
+- Chiều: hỗ trợ Tuấn quay video, chụp ảnh màn hình cho slide.
 
 ## Quy trình Git (bắt buộc)
 - Không push thẳng main. Mỗi task một nhánh n1/<việc> (vd n1/storefront), sống tối đa nửa ngày.

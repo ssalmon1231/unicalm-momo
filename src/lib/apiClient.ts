@@ -1,6 +1,6 @@
 /**
  * API CLIENT — UI chỉ gọi các hàm ở đây, không gọi fetch/Supabase trực tiếp trong component.
- * Chủ file: Người 2. Bản khởi đầu: chế độ mock đã chạy; chế độ thật gọi POST /api/<route>.
+ * Chủ file: Vỹ. Bản khởi đầu: chế độ mock đã chạy; chế độ thật gọi POST /api/<route>.
  *
  * - NEXT_PUBLIC_USE_MOCKS=1 → trả mockData sau độ trễ giả 600–1.500ms.
  * - Thêm ?mockFail=<endpoint> lên URL (vd ?mockFail=analyze-sale) để dựng trạng thái lỗi.

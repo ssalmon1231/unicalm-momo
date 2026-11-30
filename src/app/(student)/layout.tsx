@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { PhoneFrame } from '@/components/shell/PhoneFrame';
 
-// Chủ file: Người 1. Khung điện thoại + thanh điều hướng dưới.
+// Chủ file: Hào. Khung điện thoại + thanh điều hướng dưới.
 const NAV = [
   { href: '/student', label: 'Trang chủ' },
   { href: '/student/sale', label: 'Sale 12.12' },

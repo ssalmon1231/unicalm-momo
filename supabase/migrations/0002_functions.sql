@@ -1,4 +1,4 @@
--- UniCalm — 0002_functions.sql (Blueprint A3). Chủ file: Người 3.
+-- UniCalm — 0002_functions.sql (Blueprint A3). Chủ file: Tuấn.
 -- Hàm nghiệp vụ chạy trong 1 transaction; chỉ gọi từ server bằng service role.
 
 -- Reset/seed một phiên trong 1 transaction. p_seed sinh từ src/lib/seedData.ts (nguồn sự thật duy nhất).

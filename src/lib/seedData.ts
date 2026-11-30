@@ -1,6 +1,6 @@
 /**
  * DỮ LIỆU SEED — nguồn sự thật duy nhất cho demo (Blueprint mục A3).
- * Chủ file: Người 2. Bản khởi đầu do Người 3 dựng khi tạo repo; Người 2 rà số liệu trước contract-v1.
+ * Chủ file: Vỹ. Bản khởi đầu do Tuấn dựng khi tạo repo; Vỹ rà số liệu trước contract-v1.
  *
  * - mockData.ts import từ đây.
  * - /api/demo/reset gửi bản này vào hàm SQL reset_demo_session() sau khi thay session_id
@@ -156,7 +156,7 @@ export const seedAlerts: RiskAlert[] = [
     createdAt: '2026-12-11T23:52:00+07:00', updatedAt: '2026-12-11T23:52:00+07:00',
   },
   {
-    // Linh: cảnh báo DTI trước sale (A4 chưa có alertType riêng cho DTI → tạm dùng CHRONIC_ROLLOVER, Người 2 quyết)
+    // Linh: cảnh báo DTI trước sale (A4 chưa có alertType riêng cho DTI → tạm dùng CHRONIC_ROLLOVER, Vỹ quyết)
     id: seedId('alert', 3), sessionId: SEED_SESSION_ID, studentId: STUDENT_IDS.linh,
     alertType: 'CHRONIC_ROLLOVER', severity: 'MEDIUM', chronicScore: 45, status: 'OPEN',
     metrics: { respend72hRatio: 0.04, consecutiveRolloverMonths: 0, dti: 0.3, utilization: 0.39,

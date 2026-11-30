@@ -5,7 +5,7 @@ import { TopBar } from '@/components/shell/TopBar';
 import { ToastHost } from '@/components/shell/ToastHost';
 import './globals.css';
 
-// Chủ file: Người 3. Người 1 cần font/provider mới thì nhắn Người 3.
+// Chủ file: Tuấn. Hào cần font/provider mới thì nhắn Tuấn.
 const beVietnam = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600', '700'],

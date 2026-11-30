@@ -1,6 +1,6 @@
 'use client';
 /**
- * DemoProvider + useDemo() (Người 3, task D1-06).
+ * DemoProvider + useDemo() (Tuấn, task D1-06).
  * Bản khởi đầu: chế độ mock nạp thẳng seedData vào reducer, "Realtime" giả bằng dispatch cục bộ.
  * D3-06/D3-07 sẽ thay bằng Supabase snapshot + useDemoRealtime, giữ nguyên API của useDemo().
  */

@@ -1,4 +1,4 @@
--- UniCalm — 0001_init.sql (Blueprint A3). Chủ file: Người 3.
+-- UniCalm — 0001_init.sql (Blueprint A3). Chủ file: Tuấn.
 -- Chạy trong Supabase SQL Editor (project region Singapore) hoặc `supabase db push`.
 -- Bảng nghiệp vụ đều có session_id → demo_sessions (on delete cascade). Client chỉ đọc; ghi qua API route (service role).
 

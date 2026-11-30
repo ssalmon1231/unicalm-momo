@@ -16,7 +16,7 @@ Cần Node.js 20 LTS trở lên và Git.
 git clone <link repo>
 cd unicalm
 npm install
-cp .env.example .env.local   # điền giá trị Người 3 gửi riêng
+cp .env.example .env.local   # điền giá trị Tuấn gửi riêng
 npm run dev                  # http://localhost:3000
 ```
 
@@ -38,9 +38,9 @@ CI (GitHub Actions) chạy đủ 4 bước lint, typecheck, test, build cho mỗ
 | --- | --- | --- |
 | `NEXT_PUBLIC_USE_MOCKS` | Cả 3 | `1` = mock, `0` = API thật |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cả 3 | Anon key chỉ đọc được (RLS) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Người 2, 3 | Chỉ dùng trên server |
-| `GEMINI_API_KEY` | Người 2, 3 | Chỉ dùng trên server |
-| `GEMINI_FORCE_FALLBACK` | Người 2 | `1` = luôn dùng fallback tất định |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vỹ, Tuấn | Chỉ dùng trên server |
+| `GEMINI_API_KEY` | Vỹ, Tuấn | Chỉ dùng trên server |
+| `GEMINI_FORCE_FALLBACK` | Vỹ | `1` = luôn dùng fallback tất định |
 
 **Không bao giờ commit `.env.local` hay key.** Repo chỉ có `.env.example`.
 
@@ -49,44 +49,44 @@ CI (GitHub Actions) chạy đủ 4 bước lint, typecheck, test, build cho mỗ
 ```
 src/
   app/
-    layout.tsx                 # html lang="vi", DemoProvider, TopBar, ToastHost   [Người 3]
+    layout.tsx                 # html lang="vi", DemoProvider, TopBar, ToastHost   [Tuấn]
     page.tsx                   # ≥1280px → /split, nhỏ hơn → /student
-    (student)/                 # Tab Sinh viên trong khung điện thoại               [Người 1]
+    (student)/                 # Tab Sinh viên trong khung điện thoại               [Hào]
       student/  sale/  scan/  debt-exit/
-    (workspace)/               # Fintech Risk Workspace                              [Người 3]
+    (workspace)/               # Fintech Risk Workspace                              [Tuấn]
       workspace/  workspace/alerts/[alertId]/
-    split/                     # Workspace trái + điện thoại phải                    [Người 3]
-    api/                       # Route AI + nghiệp vụ                                [Người 2]
-      demo/reset/  health/     #                                                     [Người 3]
+    split/                     # Workspace trái + điện thoại phải                    [Tuấn]
+    api/                       # Route AI + nghiệp vụ                                [Vỹ]
+      demo/reset/  health/     #                                                     [Tuấn]
   components/
-    ui/                        # Primitive: Button, Card, Modal…                     [Người 1]
-    student/                   # Component Tab Sinh viên                             [Người 1]
-    workspace/                 # Component Workspace                                 [Người 3]
-    shell/                     # TopBar, ViewSwitcher, PhoneFrame, ToastHost…        [Người 3]
-    providers/DemoProvider.tsx # useDemo()                                           [Người 3]
-  hooks/                       # useDemoRealtime…                                    [Người 3]
+    ui/                        # Primitive: Button, Card, Modal…                     [Hào]
+    student/                   # Component Tab Sinh viên                             [Hào]
+    workspace/                 # Component Workspace                                 [Tuấn]
+    shell/                     # TopBar, ViewSwitcher, PhoneFrame, ToastHost…        [Tuấn]
+    providers/DemoProvider.tsx # useDemo()                                           [Tuấn]
+  hooks/                       # useDemoRealtime…                                    [Tuấn]
   lib/
-    apiClient.ts               # UI chỉ gọi qua đây (mock/thật)                      [Người 2]
-    seedData.ts  mockData.ts   # Seed tiếng Việt + response mẫu                      [Người 2]
-    dominoEngine.ts  stateMachine.ts  gemini.ts  numberGuard.ts  schemas.ts …        [Người 2]
-    demoReducer.ts  supabase.ts  mappers.ts                                          [Người 3]
-    format.ts  imageCompress.ts                                                      [Người 1]
-  types/index.ts               # HỢP ĐỒNG DÙNG CHUNG                                 [Người 2]
+    apiClient.ts               # UI chỉ gọi qua đây (mock/thật)                      [Vỹ]
+    seedData.ts  mockData.ts   # Seed tiếng Việt + response mẫu                      [Vỹ]
+    dominoEngine.ts  stateMachine.ts  gemini.ts  numberGuard.ts  schemas.ts …        [Vỹ]
+    demoReducer.ts  supabase.ts  mappers.ts                                          [Tuấn]
+    format.ts  imageCompress.ts                                                      [Hào]
+  types/index.ts               # HỢP ĐỒNG DÙNG CHUNG                                 [Vỹ]
 supabase/
   migrations/0001_init.sql     # Bảng, index, RLS, publication Realtime
   migrations/0002_functions.sql# reset_demo_session, approve_intervention, commit_checkout
   seed.sql                     # Phiên cố định để thử tay trên Studio
   reset.sql                    # Dọn phiên cũ
-docs/prompts/                  # Prompt dán vào Claude cho Người 1 và Người 2
+docs/prompts/                  # Prompt dán vào Claude cho Hào và Vỹ
 ```
 
 ## Ai sở hữu file nào
 
 | Người | File |
 | --- | --- |
-| **Người 1** — Frontend & UX | `src/app/(student)/**`, `src/components/student/**`, `src/components/ui/**`, `src/lib/imageCompress.ts`, `src/lib/format.ts`, `src/app/globals.css` (Tailwind v4: token khai báo bằng `@theme` ở đây, thay cho `tailwind.config.ts`), `public/products/**` |
-| **Người 2** — AI Core & Backend | `src/types/index.ts`, `src/lib/{seedData,mockData,apiClient,dominoEngine,stateMachine,gemini,numberGuard,scamRules,reframeTemplates,schemas}.ts`, `src/lib/prompts/**`, `src/lib/fallbacks/**`, `src/app/api/**` (trừ `demo/reset`, `health`), `src/lib/__tests__/**`, `vitest.config.ts` |
-| **Người 3** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
+| **Hào (Người 1)** — Frontend & UX | `src/app/(student)/**`, `src/components/student/**`, `src/components/ui/**`, `src/lib/imageCompress.ts`, `src/lib/format.ts`, `src/app/globals.css` (Tailwind v4: token khai báo bằng `@theme` ở đây, thay cho `tailwind.config.ts`), `public/products/**` |
+| **Vỹ (Người 2)** — AI Core & Backend | `src/types/index.ts`, `src/lib/{seedData,mockData,apiClient,dominoEngine,stateMachine,gemini,numberGuard,scamRules,reframeTemplates,schemas}.ts`, `src/lib/prompts/**`, `src/lib/fallbacks/**`, `src/app/api/**` (trừ `demo/reset`, `health`), `src/lib/__tests__/**`, `vitest.config.ts` |
+| **Tuấn (Người 3)** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
 
 Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do `dominoEngine.ts` tính; mọi chữ trên UI là tiếng Việt.
 
@@ -96,7 +96,7 @@ Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do
 2. Mỗi task một nhánh: `n1/<việc>`, `n2/<việc>`, `n3/<việc>`, sống tối đa nửa ngày.
 3. Đầu buổi: `git checkout main && git pull && git checkout -b n1/<việc>`.
 4. Trước khi mở PR: `git pull --rebase origin main` rồi `npm run lint && npm run typecheck && npm test`.
-5. PR tiêu đề có mã task (vd `D2-02 Friction Modal`), dưới ~400 dòng, có link Preview Vercel. PR đụng `src/types/index.ts` cần Người 2 duyệt. CI xanh mới merge, dùng **Squash merge**.
+5. PR tiêu đề có mã task (vd `D2-02 Friction Modal`), dưới ~400 dòng, có link Preview Vercel. PR đụng `src/types/index.ts` cần Vỹ duyệt. CI xanh mới merge, dùng **Squash merge**.
 
 ## Supabase
 
@@ -108,7 +108,7 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Recharts
 
 ## Tài sản có sẵn, thư viện mã nguồn mở, công cụ AI
 
-_(Người 3 hoàn thiện trước khi nộp — D6-06)_
+_(Tuấn hoàn thiện trước khi nộp — D6-06)_
 
 - Font: Be Vietnam Pro (Google Fonts, SIL Open Font License 1.1).
 - Thư viện mã nguồn mở: xem `package.json` (Next.js MIT, React MIT, Tailwind MIT, Recharts MIT, Zod MIT, supabase-js MIT, @google/genai Apache-2.0, Vitest MIT).
