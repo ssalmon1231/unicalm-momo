@@ -1,0 +1,81 @@
+/**
+ * API CLIENT — UI chỉ gọi các hàm ở đây, không gọi fetch/Supabase trực tiếp trong component.
+ * Chủ file: Người 2. Bản khởi đầu: chế độ mock đã chạy; chế độ thật gọi POST /api/<route>.
+ *
+ * - NEXT_PUBLIC_USE_MOCKS=1 → trả mockData sau độ trễ giả 600–1.500ms.
+ * - Thêm ?mockFail=<endpoint> lên URL (vd ?mockFail=analyze-sale) để dựng trạng thái lỗi.
+ */
+import type {
+  AnalyzeSaleRequest, AnalyzeSaleResponse, ApiResponse, ApproveInterventionRequest, ApproveInterventionResponse,
+  CheckoutCommitRequest, CheckoutCommitResponse, DebtExitRequest, DebtExitResponse, DemoResetRequest,
+  DemoResetResponse, RiskAgentRequest, RiskAgentResponse, ScanScamRequest, ScanScamResponse,
+} from '@/types';
+import {
+  mockAnalyzeSale, mockApprove, mockCheckoutCancel, mockCheckoutCommit, mockDebtExit, mockDemoReset, mockMeta,
+  mockRiskAgent, mockScanScam,
+} from './mockData';
+import { scamSamples } from './seedData';
+
+export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === '1';
+
+export type Endpoint =
+  | 'analyze-sale' | 'checkout/commit' | 'scan-scam' | 'debt-exit' | 'risk-agent' | 'interventions/approve' | 'demo/reset';
+
+function shouldMockFail(endpoint: Endpoint): boolean {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('mockFail') === endpoint;
+}
+
+async function mock<T>(endpoint: Endpoint, data: T): Promise<ApiResponse<T>> {
+  const delay = 600 + Math.floor(Math.random() * 900);
+  await new Promise((r) => setTimeout(r, delay));
+  if (shouldMockFail(endpoint)) {
+    return { ok: false, error: { code: 'INTERNAL', messageVi: 'Có lỗi xảy ra (giả lập). Bạn thử lại nhé.' } };
+  }
+  return { ok: true, data: structuredClone(data), meta: { ...mockMeta(`mock-${endpoint}`), latencyMs: delay } };
+}
+
+async function post<TReq, TRes>(endpoint: Endpoint, body: TReq): Promise<ApiResponse<TRes>> {
+  try {
+    const res = await fetch(`/api/${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return (await res.json()) as ApiResponse<TRes>;
+  } catch {
+    return { ok: false, error: { code: 'INTERNAL', messageVi: 'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.' } };
+  }
+}
+
+export const apiClient = {
+  analyzeSale(req: AnalyzeSaleRequest) {
+    return USE_MOCKS ? mock('analyze-sale', mockAnalyzeSale)
+      : post<AnalyzeSaleRequest, AnalyzeSaleResponse>('analyze-sale', req);
+  },
+  commitCheckout(req: CheckoutCommitRequest) {
+    return USE_MOCKS ? mock('checkout/commit', req.decision === 'PROCEED' ? mockCheckoutCommit : mockCheckoutCancel)
+      : post<CheckoutCommitRequest, CheckoutCommitResponse>('checkout/commit', req);
+  },
+  scanScam(req: ScanScamRequest) {
+    if (USE_MOCKS) {
+      const text = req.input.kind === 'text' ? req.input.text : '';
+      const shipper = scamSamples.find((s) => s.id === 'fake-shipper')!;
+      return mock('scan-scam', text === shipper.text ? mockScanScam['fake-shipper'] : mockScanScam['bnpl-cashout']);
+    }
+    return post<ScanScamRequest, ScanScamResponse>('scan-scam', req);
+  },
+  debtExit(req: DebtExitRequest) {
+    return USE_MOCKS ? mock('debt-exit', mockDebtExit) : post<DebtExitRequest, DebtExitResponse>('debt-exit', req);
+  },
+  riskAgent(req: RiskAgentRequest) {
+    return USE_MOCKS ? mock('risk-agent', mockRiskAgent) : post<RiskAgentRequest, RiskAgentResponse>('risk-agent', req);
+  },
+  approveIntervention(req: ApproveInterventionRequest) {
+    return USE_MOCKS ? mock('interventions/approve', mockApprove)
+      : post<ApproveInterventionRequest, ApproveInterventionResponse>('interventions/approve', req);
+  },
+  resetDemo(req: DemoResetRequest = {}) {
+    return USE_MOCKS ? mock('demo/reset', mockDemoReset) : post<DemoResetRequest, DemoResetResponse>('demo/reset', req);
+  },
+};
