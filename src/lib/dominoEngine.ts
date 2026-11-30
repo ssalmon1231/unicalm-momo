@@ -411,8 +411,8 @@ export function dominoForOrder(profile: StudentProfile, fin: StudentFinance, now
 }
 
 /** Tổng giỏ hàng tính lại từ item (không tin tổng client gửi). */
-export function orderTotal(order: Pick<Order, 'items'>): VND {
-  return order.items.reduce((s, i) => s + i.price * i.qty, 0);
+export function orderTotal(items: Pick<Order, 'items'>['items']): VND {
+  return items.reduce((s, i) => s + i.price * i.qty, 0);
 }
 
 // ---------------------------------------------------------------------------
