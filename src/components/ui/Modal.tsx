@@ -1,0 +1,55 @@
+'use client';
+import { useEffect, useRef, type ReactNode } from 'react';
+
+/**
+ * Modal có focus trap. dismissible = false: không đóng bằng Esc hay bấm nền (dùng cho Smart Friction).
+ * Hiển thị tuyệt đối trong vùng cha gần nhất có `relative` (khung điện thoại), fallback toàn màn hình.
+ */
+export function Modal({
+  open, onClose, dismissible = true, labelledBy, children,
+}: { open: boolean; onClose?: () => void; dismissible?: boolean; labelledBy?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const el = ref.current;
+    const prev = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(el?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), textarea, select, [tabindex]:not([tabindex="-1"])',
+    ) ?? []);
+    (focusables()[0] ?? el)?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (dismissible) onClose?.();
+      }
+      if (e.key === 'Tab') {
+        const f = focusables();
+        if (f.length === 0) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); prev?.focus?.(); };
+  }, [open, dismissible, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="absolute inset-0 z-50 flex items-end bg-slate-900/50" onMouseDown={(e) => {
+      if (dismissible && e.target === e.currentTarget) onClose?.();
+    }}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        tabIndex={-1}
+        className="max-h-[94%] w-full overflow-y-auto rounded-t-3xl bg-white outline-none"
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

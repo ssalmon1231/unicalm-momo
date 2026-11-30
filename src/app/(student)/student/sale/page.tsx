@@ -1,9 +1,6 @@
-// Chủ file: Hào — D2-01, D2-02, D2-03. Placeholder.
+import { FlashSaleStorefront } from '@/components/student/sale/FlashSaleStorefront';
+
+// Chủ file: Hào — D2-01 Sàn Flash Sale, D2-02 Smart Friction, D2-03 Domino.
 export default function Page() {
-  return (
-    <section className="p-4">
-      <h1 className="text-lg font-bold">Sàn Flash Sale 12.12</h1>
-      <p className="text-xs text-slate-400">TODO Hào: D2-01, D2-02, D2-03</p>
-    </section>
-  );
+  return <FlashSaleStorefront />;
 }
