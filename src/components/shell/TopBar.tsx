@@ -3,6 +3,7 @@ import { useDemo } from '@/components/providers/DemoProvider';
 import { USE_MOCKS } from '@/lib/apiClient';
 import { ConnectionDot } from './ConnectionDot';
 import { ViewSwitcher } from './ViewSwitcher';
+import { useEmbedded } from './useEmbedded';
 
 function formatClock(iso: string | undefined): string {
   if (!iso) return '--:--';
@@ -13,6 +14,8 @@ function formatClock(iso: string | undefined): string {
 
 export function TopBar() {
   const { state, resetDemo, jumpToSaleStart, toggleJudgeMode } = useDemo();
+  const embedded = useEmbedded();
+  if (embedded) return null; // trong khung điện thoại của /split
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
       <span className="font-bold text-pink-700">UniCalm</span>

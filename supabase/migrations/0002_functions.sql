@@ -37,7 +37,10 @@ begin
     account_state     = p_next_state,
     sale_budget_cap   = coalesce((p_profile_patch->>'sale_budget_cap')::bigint, sale_budget_cap),
     credit_limit      = coalesce((p_profile_patch->>'credit_limit')::bigint, credit_limit),
-    locked_categories = coalesce(array(select jsonb_array_elements_text(p_profile_patch->'locked_categories')), locked_categories),
+    -- array() của tập rỗng là '{}' chứ không phải null → phải kiểm tra khóa, không dùng coalesce
+    locked_categories = case when p_profile_patch ? 'locked_categories'
+                          then array(select jsonb_array_elements_text(p_profile_patch->'locked_categories'))
+                          else locked_categories end,
     cooldown_until    = coalesce((p_profile_patch->>'cooldown_until')::timestamptz, cooldown_until),
     updated_at        = now()
    where id = v.student_id;
