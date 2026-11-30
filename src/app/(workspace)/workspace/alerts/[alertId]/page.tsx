@@ -1,11 +1,13 @@
-// Chủ file: Tuấn — D2-08 AlertDetail + CopilotPanel. Placeholder.
+import Link from 'next/link';
+import { CopilotPanel } from '@/components/workspace/CopilotPanel';
+
+// Chủ file: Tuấn — D2-08. Chi tiết một cảnh báo + Copilot Hạ cánh mềm.
 export default async function AlertDetailPage({ params }: { params: Promise<{ alertId: string }> }) {
   const { alertId } = await params;
   return (
-    <section>
-      <h1 className="text-xl font-bold">Chi tiết cảnh báo</h1>
-      <p className="text-sm text-slate-500">Alert: {alertId}</p>
-      <p className="text-xs text-slate-400">TODO Tuấn: AlertDetail, CopilotPanel, nút “Approve &amp; Deploy” (D2-08)</p>
+    <section className="mx-auto max-w-2xl space-y-4">
+      <Link href="/workspace" className="text-sm text-pink-700 underline">← Về Radar</Link>
+      <CopilotPanel alertId={alertId} />
     </section>
   );
 }

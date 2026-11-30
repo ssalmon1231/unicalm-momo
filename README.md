@@ -69,12 +69,13 @@ src/
     apiClient.ts               # UI chỉ gọi qua đây (mock/thật)                      [Vỹ]
     seedData.ts  mockData.ts   # Seed tiếng Việt + response mẫu                      [Vỹ]
     dominoEngine.ts  stateMachine.ts  gemini.ts  numberGuard.ts  schemas.ts …        [Vỹ]
-    demoReducer.ts  supabase.ts  mappers.ts                                          [Tuấn]
+    demoReducer.ts  supabase.ts  supabaseServer.ts  seedForSession.ts  mappers.ts    [Tuấn]
     format.ts  imageCompress.ts                                                      [Hào]
   types/index.ts               # HỢP ĐỒNG DÙNG CHUNG                                 [Vỹ]
 supabase/
   migrations/0001_init.sql     # Bảng, index, RLS, publication Realtime
   migrations/0002_functions.sql# reset_demo_session, approve_intervention, commit_checkout
+  migrations/0003_realtime_sessions.sql # Realtime cho demo_sessions (reset đồng bộ mọi tab)
   seed.sql                     # Phiên cố định để thử tay trên Studio
   reset.sql                    # Dọn phiên cũ
 docs/prompts/                  # Prompt dán vào Claude cho Hào và Vỹ
@@ -86,7 +87,7 @@ docs/prompts/                  # Prompt dán vào Claude cho Hào và Vỹ
 | --- | --- |
 | **Hào (Người 1)** — Frontend & UX | `src/app/(student)/**`, `src/components/student/**`, `src/components/ui/**`, `src/lib/imageCompress.ts`, `src/lib/format.ts`, `src/app/globals.css` (Tailwind v4: token khai báo bằng `@theme` ở đây, thay cho `tailwind.config.ts`), `public/products/**` |
 | **Vỹ (Người 2)** — AI Core & Backend | `src/types/index.ts`, `src/lib/{seedData,mockData,apiClient,dominoEngine,stateMachine,gemini,numberGuard,scamRules,reframeTemplates,schemas}.ts`, `src/lib/prompts/**`, `src/lib/fallbacks/**`, `src/app/api/**` (trừ `demo/reset`, `health`), `src/lib/__tests__/**`, `vitest.config.ts` |
-| **Tuấn (Người 3)** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
+| **Tuấn (Người 3)** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,supabaseServer,seedForSession,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
 
 Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do `dominoEngine.ts` tính; mọi chữ trên UI là tiếng Việt.
 
@@ -100,7 +101,24 @@ Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do
 
 ## Supabase
 
-Tạo project ở region Singapore, rồi trong SQL Editor chạy lần lượt `supabase/migrations/0001_init.sql`, `0002_functions.sql`, sau đó `seed.sql` nếu muốn thử tay. Kiểm tra: anon key `select` được, `insert` bị từ chối.
+1. Tạo project ở region **Singapore** (`ap-southeast-1`).
+2. SQL Editor → chạy lần lượt `supabase/migrations/0001_init.sql`, `0002_functions.sql`, `0003_realtime_sessions.sql`. (`seed.sql` chỉ để thử tay trên Studio, app không cần.)
+3. Database → Publications → `supabase_realtime`: kiểm tra có đủ 5 bảng `demo_sessions`, `student_profiles`, `transactions`, `risk_alerts`, `interventions` (các file SQL đã thêm sẵn).
+4. Project Settings → API: lấy `Project URL`, `anon` key, `service_role` key.
+5. Kiểm tra: anon key `select` được, `insert` bị từ chối.
+
+**Phiên demo (session-scoped):** mỗi trình duyệt tự tạo một phiên riêng lần đầu mở app (gọi `/api/demo/reset`, lưu `session_id` vào localStorage), nên nhiều giám khảo mở cùng lúc không đè dữ liệu nhau. Muốn 2 thiết bị dùng chung một phiên (vd laptop mở Workspace, điện thoại mở Tab Sinh viên): thêm `?session=<id>` vào URL. Nút **Reset Demo Data** seed lại đúng phiên đang mở, mọi tab cùng phiên tự nạp lại.
+
+**Realtime:** client nghe `postgres_changes` lọc theo `session_id`. Nếu kênh lỗi hoặc 6 giây chưa kết nối, tự chuyển sang polling 4 giây (chấm trên TopBar chuyển vàng "Đang đồng bộ (polling)").
+
+**Chế độ chạy:** `NEXT_PUBLIC_USE_MOCKS=0` **và** có `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` → dữ liệu thật. Thiếu một trong hai → tự ở chế độ mock (TopBar hiện nhãn "Mock").
+
+## Vercel
+
+1. Import repo trên Vercel, framework Next.js (tự nhận). Region `sin1` đã đặt trong `vercel.json`.
+2. Settings → Environment Variables (Production + Preview): `NEXT_PUBLIC_USE_MOCKS=0`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_FORCE_FALLBACK=0`.
+3. Biến `NEXT_PUBLIC_*` được nhúng lúc build: đổi giá trị xong phải **Redeploy**.
+4. Kiểm tra sau deploy: `/api/health` trả `ok: true`; mở `/split`, chấm TopBar xanh "Realtime"; Supabase → Table Editor → `demo_sessions` có dòng mới.
 
 ## Công nghệ
 

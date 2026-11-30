@@ -6,7 +6,7 @@ import StudentHomePage from '@/app/(student)/student/page';
 export default function SplitPage() {
   return (
     <main className="grid gap-6 p-6 xl:grid-cols-[1fr_400px]">
-      <WorkspaceRadar />
+      <WorkspaceRadar compact />
       <div><PhoneFrame><StudentHomePage /></PhoneFrame></div>
     </main>
   );
