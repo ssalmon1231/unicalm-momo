@@ -1,9 +1,6 @@
-// Chủ file: Hào — D3-05. Placeholder.
+import { ScamShield } from '@/components/student/scan/ScamShield';
+
+// Chủ file: Hào — D3-05 Khiên chống lừa đảo.
 export default function Page() {
-  return (
-    <section className="p-4">
-      <h1 className="text-lg font-bold">Khiên chống lừa đảo</h1>
-      <p className="text-xs text-slate-400">TODO Hào: D3-05</p>
-    </section>
-  );
+  return <ScamShield />;
 }
