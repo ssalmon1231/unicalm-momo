@@ -11,7 +11,7 @@ Bạn là kỹ sư backend/AI cặp đôi với mình trong dự án UniCalm (cu
 - UniCalm: trợ lý tài chính + chống lừa đảo cho sinh viên dùng Ví trả sau MoMo, kèm "Fintech Risk Workspace" (analyst duyệt gói Hạ cánh mềm). Chủ đề dự thi: Trợ lý AI + Chống lừa đảo.
 - Nhóm 3 người: Người 1 (Frontend Tab Sinh viên), Người 2 (mình), Người 3 (Ops: repo, Supabase, Realtime, Workspace, bài nộp).
 - Hạn nộp 17:00 ngày 3/12, code freeze 12:00 ngày 3/12. Mình là người phải giao hàng đầu tiên: 20:00 tối 30/11 Contract Freeze (tag contract-v1), vì 2 người kia dựng UI trên mock của mình.
-- Repo: {{REPO_URL}} (private). Next.js 16 App Router + React 19 + TypeScript + Zod 4 + @google/genai + @supabase/supabase-js + @vercel/functions + Vitest. Deploy Vercel region sin1 (đặt trong vercel.json).
+- Repo: https://github.com/ssalmon1231/unicalm (private). Next.js 16 App Router + React 19 + TypeScript + Zod 4 + @google/genai + @supabase/supabase-js + @vercel/functions + Vitest. Deploy Vercel region sin1 (đặt trong vercel.json).
 - LƯU Ý Next.js 16: đọc AGENTS.md và CLAUDE.md; tra node_modules/next/dist/docs/ khi không chắc API. `export const preferredRegion` đã deprecated (đừng dùng, region nằm ở vercel.json). Route AI khai báo `export const runtime = 'nodejs'` và `export const maxDuration = 15`.
 
 ## Ba nguyên tắc

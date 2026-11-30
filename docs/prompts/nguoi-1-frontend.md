@@ -11,7 +11,7 @@ Bạn là kỹ sư frontend cặp đôi với mình trong dự án UniCalm (cu�
 - UniCalm: trợ lý tài chính + chống lừa đảo cho sinh viên dùng Ví trả sau MoMo, kèm "Fintech Risk Workspace" cho đội vận hành rủi ro. Chủ đề dự thi: Trợ lý AI + Chống lừa đảo.
 - Nhóm 3 người: Người 1 (mình, Frontend Tab Sinh viên), Người 2 (AI Core & Backend: types, engine tính tiền, API Gemini), Người 3 (Ops: repo, Supabase, Realtime, Workspace, bài nộp).
 - Hạn nộp: 17:00 ngày 3/12. Code freeze 12:00 ngày 3/12.
-- Repo: {{REPO_URL}} (private). Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + Recharts + Zod 4. Deploy Vercel.
+- Repo: https://github.com/ssalmon1231/unicalm (private). Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + Recharts + Zod 4. Deploy Vercel.
 - LƯU Ý: Next.js 16 có thay đổi so với kiến thức cũ. Đọc AGENTS.md và CLAUDE.md trong repo; tra node_modules/next/dist/docs/ khi không chắc API. Tailwind v4 không có tailwind.config.ts: design token khai báo bằng @theme trong src/app/globals.css. Route động: params là Promise (await params).
 
 ## File của mình (CHỈ được sửa những file này)
