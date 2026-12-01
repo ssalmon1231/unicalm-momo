@@ -23,7 +23,7 @@ export function DominoChart({ domino }: { domino: DominoResult }) {
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-slate-700">Số dư cuối tháng</p>
+        <p className="whitespace-nowrap text-xs font-semibold text-slate-700">Số dư cuối tháng</p>
         <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px]" role="tablist" aria-label="Kịch bản">
           {([['withPurchase', 'Nếu mua'], ['withoutPurchase', 'Nếu không mua']] as const).map(([k, label]) => (
             <button
@@ -32,7 +32,7 @@ export function DominoChart({ domino }: { domino: DominoResult }) {
               role="tab"
               aria-selected={scenario === k}
               onClick={() => setScenario(k)}
-              className={`min-h-11 rounded-md px-2.5 py-1 font-medium ${scenario === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+              className={`min-h-11 whitespace-nowrap rounded-md px-2 py-1 font-medium ${scenario === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
             >
               {label}
             </button>
