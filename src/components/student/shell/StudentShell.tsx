@@ -8,8 +8,8 @@ import { StudentBottomNav } from './StudentBottomNav';
  */
 export function StudentShell({ children }: { children: ReactNode }) {
   return (
-    <div className="theme-calm relative flex h-[740px] flex-col bg-slate-50 text-slate-800">
-      <div className="flex-1 overflow-y-auto">
+    <div className="theme-calm relative flex h-[740px] flex-col overflow-hidden bg-slate-50 text-slate-800">
+      <div className="calm-scroll flex-1 overflow-x-hidden overflow-y-auto">
         {children}
       </div>
       <StudentBottomNav />
