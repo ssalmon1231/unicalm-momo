@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AsyncState, ImagePayload, ScamInput, ScanScamResponse } from '@/types';
 import { apiClient } from '@/lib/apiClient';
 import { scamSamples } from '@/lib/seedData';
@@ -81,6 +81,22 @@ export function ScamShield() {
     void scan({ kind: 'text', text: s.text }, s.text);
   };
 
+  // Đổi sinh viên: kết quả cũ thuộc về người trước, xóa đi.
+  const studentId = primaryStudent?.id;
+  const [shownStudentId, setShownStudentId] = useState(studentId);
+  if (studentId !== shownStudentId) {
+    setShownStudentId(studentId);
+    setResult({ status: 'idle' });
+    setScanned('');
+    setInputError('');
+  }
+
+  // Kết quả hiện dưới form, ngoài khung nhìn: cuộn tới khi bắt đầu phân tích và khi có kết quả.
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result.status !== 'idle') resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [result.status]);
+
   const loading = result.status === 'loading';
 
   return (
@@ -100,7 +116,7 @@ export function ScamShield() {
               type="button"
               onClick={() => pickSample(s.id)}
               disabled={loading}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium hover:border-brand hover:text-brand disabled:opacity-50"
+              className="min-h-11 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium hover:border-brand hover:text-brand disabled:opacity-50"
             >
               {s.labelVi}
             </button>
@@ -117,7 +133,7 @@ export function ScamShield() {
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => { setTab(t.id); setInputError(''); }}
-              className={`rounded-md py-1.5 font-medium ${tab === t.id ? 'bg-white shadow-sm' : 'text-slate-500'}`}
+              className={`min-h-11 rounded-md py-1.5 font-medium ${tab === t.id ? 'bg-white shadow-sm' : 'text-slate-500'}`}
             >
               {t.label}
             </button>
@@ -155,13 +171,15 @@ export function ScamShield() {
         </Button>
       </div>
 
-      {loading && (
-        <div className="space-y-2"><Skeleton className="h-24" /><Skeleton className="h-32" /><Skeleton className="h-20" /></div>
-      )}
-      {result.status === 'error' && (
-        <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{result.error.messageVi}</div>
-      )}
-      {result.status === 'success' && <ScamVerdictCard result={result.data} meta={result.meta} sourceText={scanned} />}
+      <div ref={resultRef} className="scroll-mt-3" aria-live="polite">
+        {loading && (
+          <div className="space-y-2"><Skeleton className="h-24" /><Skeleton className="h-32" /><Skeleton className="h-20" /></div>
+        )}
+        {result.status === 'error' && (
+          <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{result.error.messageVi}</div>
+        )}
+        {result.status === 'success' && <ScamVerdictCard result={result.data} meta={result.meta} sourceText={scanned} />}
+      </div>
     </section>
   );
 }

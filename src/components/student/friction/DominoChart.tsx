@@ -32,7 +32,7 @@ export function DominoChart({ domino }: { domino: DominoResult }) {
               role="tab"
               aria-selected={scenario === k}
               onClick={() => setScenario(k)}
-              className={`rounded-md px-2 py-1 font-medium ${scenario === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+              className={`min-h-11 rounded-md px-2.5 py-1 font-medium ${scenario === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
             >
               {label}
             </button>

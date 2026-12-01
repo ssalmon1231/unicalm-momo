@@ -19,7 +19,7 @@ export function InterventionBanner() {
       {locked.length > 0 && (
         <p className="mt-1 text-xs opacity-90">Đang tạm khóa: {locked.map((c) => CATEGORY_LABEL_VI[c]).join(', ')}</p>
       )}
-      <Link href="/student/debt-exit" className="mt-2 inline-block rounded-lg bg-white/20 px-3 py-1 text-xs font-semibold hover:bg-white/30">
+      <Link href="/student/debt-exit" className="mt-2 inline-flex min-h-11 items-center rounded-lg bg-white/20 px-3 py-1 text-xs font-semibold hover:bg-white/30">
         Xem kế hoạch Thoát nợ →
       </Link>
     </div>

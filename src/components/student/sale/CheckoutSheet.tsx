@@ -16,7 +16,7 @@ export function CheckoutSheet({
       <div className="space-y-4 p-5">
         <div className="flex items-center justify-between">
           <h2 id="checkout-title" className="text-base font-bold">Giỏ hàng của bạn</h2>
-          <button type="button" onClick={onClose} className="text-sm text-slate-500 hover:text-slate-800" aria-label="Đóng">✕</button>
+          <button type="button" onClick={onClose} className="-mr-3 flex h-11 w-11 items-center justify-center rounded-full text-base text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Đóng giỏ hàng">✕</button>
         </div>
         {items.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">Giỏ hàng đang trống.</p>
@@ -30,7 +30,7 @@ export function CheckoutSheet({
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-semibold tabular-nums">{formatVnd(i.price)}</span>
-                  <button type="button" onClick={() => onRemove(i.sku)} className="text-xs text-slate-400 hover:text-red-600">Xóa</button>
+                  <button type="button" onClick={() => onRemove(i.sku)} className="-mr-2 min-h-11 px-2 text-xs text-slate-500 hover:text-red-600" aria-label={`Xóa ${i.nameVi} khỏi giỏ`}>Xóa</button>
                 </div>
               </li>
             ))}
@@ -46,7 +46,7 @@ export function CheckoutSheet({
                 role="radio"
                 aria-checked={installmentMonths === m}
                 onClick={() => onInstallmentChange(m)}
-                className={`rounded-xl border px-3 py-2 text-sm ${installmentMonths === m ? 'border-brand bg-brand-soft font-semibold text-brand' : 'border-slate-200'}`}
+                className={`min-h-11 rounded-xl border px-3 py-2 text-sm ${installmentMonths === m ? 'border-brand bg-brand-soft font-semibold text-brand' : 'border-slate-200'}`}
               >
                 {m === 1 ? 'Trả 1 lần tháng sau' : 'Chia 3 kỳ'}
               </button>

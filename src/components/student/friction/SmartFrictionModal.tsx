@@ -27,10 +27,16 @@ export function SmartFrictionModal({
   const answered = Object.keys(modal.answers).length;
   const submitting = modal.phase === 'submitting';
   const canProceed = modal.phase === 'decide' && !!data;
+  const failed = analysis.status === 'error';
+  // Khi phân tích lỗi: các mục số liệu báo rõ thay vì để trống hoặc nháy Skeleton mãi.
+  const failedNote = (
+    <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Chưa tải được phần này. Bấm “Thử lại” ở trên, hoặc chọn Hủy / Giảm giỏ ngay.</p>
+  );
 
   let proceedHint = '';
   if (modal.phase === 'countdown' && modal.secondsLeft > 0) proceedHint = `Mở sau ${modal.secondsLeft} giây`;
   else if (answered === 0) proceedHint = 'Trả lời ít nhất 1 câu hỏi để mở khóa';
+  else if (failed) proceedHint = 'Cần phân tích xong, bấm Thử lại';
   else if (!data) proceedHint = 'Đang chờ phân tích';
 
   return (
@@ -56,16 +62,16 @@ export function SmartFrictionModal({
           <button
             type="button"
             onClick={onSkip}
-            className="w-full rounded-lg border border-dashed border-amber-400 bg-amber-50 py-1.5 text-xs font-semibold text-amber-800"
+            className="min-h-11 w-full rounded-lg border border-dashed border-amber-400 bg-amber-50 py-1.5 text-xs font-semibold text-amber-800"
           >
-            ⏭ Bỏ qua 30s (chế độ giám khảo)
+            ⏭ Bỏ qua đếm ngược (chế độ giám khảo)
           </button>
         )}
 
         {analysis.status === 'error' && (
           <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
             {analysis.error.messageVi}{' '}
-            <button type="button" onClick={onRetry} className="font-semibold underline">Thử lại</button>
+            <button type="button" onClick={onRetry} className="inline-flex min-h-11 items-center px-1 font-semibold underline">Thử lại</button>
           </div>
         )}
 
@@ -84,7 +90,7 @@ export function SmartFrictionModal({
                 ))}
               </ul>
             </div>
-          ) : (
+          ) : failed ? null : (
             <div className="space-y-2"><Skeleton className="h-16" /><Skeleton className="h-6 w-3/4" /></div>
           )}
         </section>
@@ -92,7 +98,7 @@ export function SmartFrictionModal({
         {/* Domino */}
         <section aria-label="Domino 3 tháng" className="rounded-2xl border border-slate-200 p-3">
           <p className="mb-1 text-sm font-semibold">Hiệu ứng Domino 3 tháng</p>
-          {data ? <DominoChart domino={data.domino} /> : <Skeleton className="h-52" />}
+          {data ? <DominoChart domino={data.domino} /> : failed ? failedNote : <Skeleton className="h-52" />}
         </section>
 
         {/* FOMO */}
@@ -110,7 +116,7 @@ export function SmartFrictionModal({
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : failed ? failedNote : (
             <div className="space-y-2"><Skeleton className="h-12" /><Skeleton className="h-12" /></div>
           )}
         </section>
@@ -132,7 +138,7 @@ export function SmartFrictionModal({
                         aria-pressed={chosen}
                         onClick={() => onAnswer(q.id, o)}
                         disabled={submitting}
-                        className={`rounded-full border px-3 py-1 text-xs ${chosen ? 'border-brand bg-brand text-white' : 'border-slate-300 hover:border-brand'}`}
+                        className={`min-h-11 rounded-full border px-4 py-1 text-xs ${chosen ? 'border-brand bg-brand text-white' : 'border-slate-300 hover:border-brand'}`}
                       >
                         {o}
                       </button>
@@ -154,7 +160,7 @@ export function SmartFrictionModal({
         {/* Decision bar */}
         <div className="sticky bottom-0 -mx-5 space-y-2 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="primary" onClick={() => onDecide('CANCEL')} disabled={submitting}>Huỷ đơn</Button>
+            <Button variant="primary" onClick={() => onDecide('CANCEL')} disabled={submitting}>Hủy đơn</Button>
             <Button variant="secondary" onClick={() => onDecide('REDUCE')} disabled={submitting}>Giảm giỏ về mức an toàn</Button>
           </div>
           <Button variant="ghost" block onClick={() => onDecide('PROCEED')} disabled={!canProceed || submitting}>

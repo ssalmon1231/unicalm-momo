@@ -19,6 +19,16 @@ export function DebtExitPlanner() {
   const [accepting, setAccepting] = useState(false);
   const [accepted, setAccepted] = useState(false);
 
+  // Đổi sinh viên: hiện Skeleton thay vì kế hoạch (và trạng thái "Đã kích hoạt") của người trước.
+  const [shownStudentId, setShownStudentId] = useState(studentId);
+  if (studentId !== shownStudentId) {
+    setShownStudentId(studentId);
+    setRes({ status: 'loading', startedAt: 0 });
+    setMonths(null);
+    setAccepting(false);
+    setAccepted(false);
+  }
+
   useEffect(() => {
     if (!sessionId) return;
     let alive = true;

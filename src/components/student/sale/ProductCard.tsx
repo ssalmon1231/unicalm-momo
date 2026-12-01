@@ -34,7 +34,7 @@ export function ProductCard({
           type="button"
           onClick={onToggle}
           disabled={locked}
-          className={`mt-auto rounded-lg py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 ${
+          className={`mt-auto min-h-11 rounded-lg py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 ${
             inCart ? 'bg-slate-100 text-slate-700' : 'bg-orange-500 text-white hover:bg-orange-600'
           }`}
         >

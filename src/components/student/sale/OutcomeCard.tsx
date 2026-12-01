@@ -41,8 +41,8 @@ export function OutcomeCard({ outcome, onClose }: { outcome: CheckoutOutcome; on
         </p>
         <p className="mt-1 text-xs">UniCalm sẽ theo dõi và báo bạn nếu có cách trả nhẹ nhàng hơn.</p>
         <div className="mt-2 flex gap-2">
-          <Link href="/student" className="text-xs font-semibold text-red-800 underline">Về trang chủ</Link>
-          <button type="button" onClick={onClose} className="text-xs text-red-700">Đóng</button>
+          <Link href="/student" className="inline-flex min-h-11 items-center text-xs font-semibold text-red-800 underline">Về trang chủ</Link>
+          <button type="button" onClick={onClose} className="min-h-11 px-3 text-xs text-red-700">Đóng</button>
         </div>
       </div>
     );

@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CartItem, Order } from '@/types';
 import { flashSaleItems, DEFAULT_CART_SKUS } from '@/lib/seedData';
 import { useDemo } from '@/components/providers/DemoProvider';
@@ -41,6 +41,17 @@ export function FlashSaleStorefront() {
     await ic.decide(d);
   };
 
+  // Đổi sinh viên (ô chọn trên TopBar): bỏ giỏ và kết quả của người trước.
+  const studentId = primaryStudent?.id;
+  const [shownStudentId, setShownStudentId] = useState(studentId);
+  if (studentId !== shownStudentId) {
+    setShownStudentId(studentId);
+    setSkus([]);
+    setSheetOpen(false);
+    setPendingOrder(null);
+    ic.clearOutcome();
+  }
+
   // Cập nhật giỏ theo kết quả
   const outcome = ic.outcome;
   const [handled, setHandled] = useState<typeof outcome>(null);
@@ -50,12 +61,22 @@ export function FlashSaleStorefront() {
     if (outcome.kind === 'REDUCE') setSkus(outcome.order.items.map((i) => i.sku));
   }
 
+  // Thẻ kết quả nằm đầu trang, trong khi người dùng đang cuộn ở lưới sản phẩm: kéo nó vào tầm nhìn.
+  const outcomeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (outcome) outcomeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [outcome]);
+
   return (
     <div className="flex min-h-full flex-col">
       <SaleCountdownHeader />
       <InterventionBanner />
       <div className="flex-1 space-y-3 p-3">
-        {outcome && <OutcomeCard outcome={outcome} onClose={ic.clearOutcome} />}
+        {outcome && (
+          <div ref={outcomeRef} className="scroll-mt-3">
+            <OutcomeCard outcome={outcome} onClose={ic.clearOutcome} />
+          </div>
+        )}
         {primaryStudent && (
           <p className="rounded-xl bg-brand-soft px-3 py-2 text-xs text-brand">
             🔒 Ngân sách Sale 12.12 đã tự khóa: <b>{formatVnd(primaryStudent.saleBudgetCap)}</b> · đã dùng {formatVnd(primaryStudent.saleSpent)}
@@ -66,7 +87,7 @@ export function FlashSaleStorefront() {
           <button
             type="button"
             onClick={() => setSkus(DEFAULT_CART_SKUS.filter((s) => !locked.includes(flashSaleItems.find((i) => i.sku === s)!.category)))}
-            className="text-xs font-medium text-orange-600 hover:underline"
+            className="-mr-1 min-h-11 px-1 text-xs font-medium text-orange-600 hover:underline"
           >
             + Thêm nhanh 3 món hot
           </button>
@@ -95,7 +116,7 @@ export function FlashSaleStorefront() {
               type="button"
               onClick={() => setSheetOpen(true)}
               disabled={ic.busy}
-              className="rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:bg-slate-300"
+              className="min-h-11 rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600 disabled:bg-slate-300"
             >
               {ic.busy ? 'Đang xử lý…' : 'Mua ngay'}
             </button>

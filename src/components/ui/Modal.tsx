@@ -9,6 +9,10 @@ export function Modal({
   open, onClose, dismissible = true, labelledBy, children,
 }: { open: boolean; onClose?: () => void; dismissible?: boolean; labelledBy?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Giữ onClose mới nhất trong ref: cha thường truyền hàm inline, nếu đưa vào deps
+  // thì effect chạy lại mỗi lần render và focus bị kéo về phần tử đầu tiên.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -21,7 +25,7 @@ export function Modal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        if (dismissible) onClose?.();
+        if (dismissible) onCloseRef.current?.();
       }
       if (e.key === 'Tab') {
         const f = focusables();
@@ -33,7 +37,7 @@ export function Modal({
     };
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); prev?.focus?.(); };
-  }, [open, dismissible, onClose]);
+  }, [open, dismissible]);
 
   if (!open) return null;
   return (
