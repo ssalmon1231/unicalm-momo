@@ -31,7 +31,7 @@ export function AirlockCard({ student, demoClock, saleStart }: { student: Studen
               <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
             </svg>
           </span>
-          <p className="truncate text-xs font-semibold text-slate-700">Ngân sách Sale 12.12</p>
+          <p className="truncate text-xs font-semibold text-slate-700">Ngân sách 12.12</p>
         </div>
         {until && (
           <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-bold text-brand ring-1 ring-brand/15">
