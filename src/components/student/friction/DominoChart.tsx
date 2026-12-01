@@ -6,8 +6,9 @@ import {
 import type { DominoMonth, DominoResult } from '@/types';
 import { formatDateVi, formatVnd, formatVndShort } from '@/lib/format';
 
-const POS = '#059669';
-const NEG = '#dc2626';
+/** Khớp bảng màu .theme-calm trong globals.css (emerald-600 / red-600). */
+const POS = '#3f8a6f';
+const NEG = '#c24d66';
 
 function monthName(m: DominoMonth) {
   return `Th${Number(m.monthStart.slice(5, 7))}`;
@@ -42,15 +43,15 @@ export function DominoChart({ domino }: { domino: DominoResult }) {
       <div className="h-44 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 18, right: 4, bottom: 14, left: -8 }}>
-            <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} />
-            <YAxis tickFormatter={formatVndShort} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} width={48} />
-            <ReferenceLine y={0} stroke="#64748b" strokeWidth={1} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#575268' }} axisLine={false} tickLine={false} />
+            <YAxis tickFormatter={formatVndShort} tick={{ fontSize: 10, fill: '#9f9aaf' }} axisLine={false} tickLine={false} width={48} />
+            <ReferenceLine y={0} stroke="#cdc9d8" strokeWidth={1} />
             <Tooltip
-              cursor={{ fill: '#f1f5f9' }}
+              cursor={{ fill: '#f7f6fa' }}
               formatter={(v) => [formatVnd(Number(v)), 'Số dư cuối tháng']}
               contentStyle={{ fontSize: 12, borderRadius: 8 }}
             />
-            <Bar dataKey="closing" radius={[4, 4, 4, 4]} maxBarSize={44} isAnimationActive={false}>
+            <Bar dataKey="closing" radius={[8, 8, 8, 8]} maxBarSize={40} isAnimationActive={false}>
               {data.map((d) => <Cell key={d.name} fill={d.closing < 0 ? NEG : POS} />)}
               <LabelList
                 dataKey="closing"
@@ -62,7 +63,7 @@ export function DominoChart({ domino }: { domino: DominoResult }) {
                   const bottom = Math.max(y, y + h);
                   const ty = v < 0 ? bottom + 13 : Math.min(y, y + h) - 5;
                   return (
-                    <text x={x + w / 2} y={ty} textAnchor="middle" fontSize={11} fontWeight={600} fill={v < 0 ? NEG : '#0f172a'}>
+                    <text x={x + w / 2} y={ty} textAnchor="middle" fontSize={11} fontWeight={600} fill={v < 0 ? NEG : '#2f2c3b'}>
                       {formatVndShort(v)}
                     </text>
                   );

@@ -102,7 +102,7 @@ export function ScamShield() {
   return (
     <section className="space-y-3 p-4">
       <header>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Khiên chống lừa đảo</p>
+        <p className="text-xs font-medium text-brand">Khiên chống lừa đảo</p>
         <h1 className="text-lg font-bold">Tin nhắn này có đáng tin không?</h1>
         <p className="text-xs text-slate-500">Dán tin nhắn, link hoặc ảnh chụp. UniCalm chỉ ra chiêu thao túng và bước tiếp theo của kẻ gian.</p>
       </header>

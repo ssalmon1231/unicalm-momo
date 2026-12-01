@@ -58,7 +58,7 @@ export function DebtExitPlanner() {
       <InterventionBanner />
       <section className="space-y-3 p-4">
         <header>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">Thoát nợ</p>
+          <p className="text-xs font-medium text-brand">Thoát nợ</p>
           <h1 className="text-lg font-bold">Kế hoạch hạ cánh mềm</h1>
         </header>
         {res.status === 'loading' && (

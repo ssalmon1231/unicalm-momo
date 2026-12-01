@@ -11,3 +11,61 @@
   --color-danger: #dc2626;
   --color-safe: #059669;
 }
+
+/*
+ * Giao diện "Dịu" cho Tab Sinh viên (UniCalm = bình tĩnh).
+ * Chỉ áp trong phần tử có class .theme-calm (StudentShell), nên Workspace không đổi.
+ * Tailwind v4 sinh utility dạng var(--color-slate-50)…, nên ghi đè biến ở đây là đổi màu
+ * cho mọi bg-slate-*, text-red-*… bên trong khung điện thoại mà không phải sửa từng component.
+ * - slate: xám pha chút oải hương, ấm hơn, chữ không quá gắt.
+ * - red: hồng đất thay đỏ chói, vẫn đủ rõ để cảnh báo (text-red-700 trên red-50 ≈ 6:1).
+ * - emerald: xanh lá xám (sage). amber: mật ong.
+ * Riêng orange giữ nguyên: đó là màu của "sàn sale", cố ý ồn ào để đối lập với UniCalm.
+ */
+.theme-calm {
+  --color-slate-50: #f7f6fa;
+  --color-slate-100: #efedf4;
+  --color-slate-200: #e3e0eb;
+  --color-slate-300: #cdc9d8;
+  --color-slate-400: #9f9aaf;
+  --color-slate-500: #716c83;
+  --color-slate-600: #575268;
+  --color-slate-700: #433f52;
+  --color-slate-800: #2f2c3b;
+  --color-slate-900: #24212f;
+
+  --color-red-50: #fdf2f3;
+  --color-red-100: #fbe3e6;
+  --color-red-200: #f3c6cd;
+  --color-red-500: #d9677e;
+  --color-red-600: #c24d66;
+  --color-red-700: #a43d55;
+  --color-red-800: #873246;
+  --color-red-900: #6c2838;
+
+  --color-emerald-50: #eef6f2;
+  --color-emerald-200: #c6e2d5;
+  --color-emerald-500: #56a386;
+  --color-emerald-600: #3f8a6f;
+  --color-emerald-700: #31705a;
+  --color-emerald-800: #285c4a;
+  --color-emerald-900: #204a3c;
+
+  --color-amber-50: #fcf6ea;
+  --color-amber-200: #f1ddb0;
+  --color-amber-400: #dfb35c;
+  --color-amber-500: #cf9a3d;
+  --color-amber-800: #7a5418;
+}
+
+/* Vòng đếm ngược "thở": phồng/xẹp chậm 4 giây như một nhịp hít thở. */
+@keyframes calm-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.18); opacity: 0.15; }
+}
+.calm-breathe {
+  animation: calm-breathe 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .calm-breathe { animation: none; }
+}

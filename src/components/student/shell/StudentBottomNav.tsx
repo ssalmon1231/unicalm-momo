@@ -12,7 +12,7 @@ const NAV = [
 export function StudentBottomNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Điều hướng Tab Sinh viên" className="grid shrink-0 grid-cols-4 border-t border-slate-200 bg-white text-center text-[11px]">
+    <nav aria-label="Điều hướng Tab Sinh viên" className="grid shrink-0 grid-cols-4 border-t border-slate-100 bg-white/95 text-center text-[11px] backdrop-blur">
       {NAV.map((n) => {
         const active = n.href === '/student' ? pathname === '/student' : pathname.startsWith(n.href);
         return (

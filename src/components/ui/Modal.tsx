@@ -41,7 +41,7 @@ export function Modal({
 
   if (!open) return null;
   return (
-    <div className="absolute inset-0 z-50 flex items-end bg-slate-900/50" onMouseDown={(e) => {
+    <div className="absolute inset-0 z-50 flex items-end bg-slate-900/35 backdrop-blur-[2px]" onMouseDown={(e) => {
       if (dismissible && e.target === e.currentTarget) onClose?.();
     }}>
       <div
@@ -50,7 +50,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className="max-h-[94%] w-full overflow-y-auto rounded-t-3xl bg-white outline-none"
+        className="max-h-[94%] w-full overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-12px_40px_-12px_rgb(36_33_47/0.25)] outline-none"
       >
         {children}
       </div>

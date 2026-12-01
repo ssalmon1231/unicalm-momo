@@ -43,10 +43,10 @@ export function SmartFrictionModal({
     <Modal open={open} dismissible={false} labelledBy="friction-title">
       <div className="space-y-4 p-5 pb-0">
         {/* Header */}
-        <div className="flex items-start gap-3">
+        <div className="-mx-5 -mt-5 flex items-start gap-3 bg-gradient-to-b from-brand-soft/70 to-white px-5 pb-1 pt-6">
           <CountdownRing secondsLeft={modal.secondsLeft} total={totalSeconds} />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-brand">UniCalm · Hít một hơi đã</p>
+            <p className="text-xs font-medium text-brand">UniCalm · Hít một hơi đã nhé</p>
             {data ? (
               <h2 id="friction-title" className="text-base font-bold leading-snug">{data.ai.headlineVi}</h2>
             ) : (
@@ -96,7 +96,7 @@ export function SmartFrictionModal({
         </section>
 
         {/* Domino */}
-        <section aria-label="Domino 3 tháng" className="rounded-2xl border border-slate-200 p-3">
+        <section aria-label="Domino 3 tháng" className="rounded-3xl border border-slate-100 bg-slate-50/60 p-3">
           <p className="mb-1 text-sm font-semibold">Hiệu ứng Domino 3 tháng</p>
           {data ? <DominoChart domino={data.domino} /> : failed ? failedNote : <Skeleton className="h-52" />}
         </section>
@@ -158,7 +158,7 @@ export function SmartFrictionModal({
         )}
 
         {/* Decision bar */}
-        <div className="sticky bottom-0 -mx-5 space-y-2 border-t border-slate-100 bg-white px-5 pb-5 pt-3">
+        <div className="sticky bottom-0 -mx-5 space-y-2 border-t border-slate-100 bg-white/95 px-5 pb-5 pt-3 backdrop-blur">
           <div className="grid grid-cols-2 gap-2">
             <Button variant="primary" onClick={() => onDecide('CANCEL')} disabled={submitting}>Hủy đơn</Button>
             <Button variant="secondary" onClick={() => onDecide('REDUCE')} disabled={submitting}>Giảm giỏ về mức an toàn</Button>
