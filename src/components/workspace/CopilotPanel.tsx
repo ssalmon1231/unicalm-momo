@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { InterventionPackage, RiskAgentResponse, UUID } from '@/types';
 import { useDemo } from '@/components/providers/DemoProvider';
-import { ACCOUNT_STATE_VI, ALERT_TYPE_VI, CATEGORY_VI, pct, vnd } from './labels';
+import { ACCOUNT_STATE_VI, CATEGORY_VI, alertTypeLabel, pct, vnd } from './labels';
 
 // Chủ file: Tuấn — D2-08. Copilot Hạ cánh mềm: Risk Agent soạn gói → chuyên viên Approve & Deploy.
 
@@ -69,7 +69,7 @@ export function CopilotPanel({ alertId }: { alertId: UUID }) {
         <p className="text-xs font-medium uppercase tracking-wide text-pink-700">Copilot Hạ cánh mềm</p>
         <h2 className="text-lg font-bold">{profile?.fullName ?? 'Tài khoản'}</h2>
         <p className="text-xs text-slate-500">
-          {profile?.schoolLabel} · {ALERT_TYPE_VI[alert.alertType]} · trạng thái {profile ? ACCOUNT_STATE_VI[profile.accountState] : '—'}
+          {profile?.schoolLabel} · {alertTypeLabel(alert)} · trạng thái {profile ? ACCOUNT_STATE_VI[profile.accountState] : '—'}
         </p>
       </header>
 

@@ -76,6 +76,7 @@ supabase/
   migrations/0001_init.sql     # Bảng, index, RLS, publication Realtime
   migrations/0002_functions.sql# reset_demo_session, approve_intervention, commit_checkout
   migrations/0003_realtime_sessions.sql # Realtime cho demo_sessions (reset đồng bộ mọi tab)
+  migrations/0004_grants_selection.sql  # GRANT cho project mới, cột selected_student_id, publication đủ bảng
   seed.sql                     # Phiên cố định để thử tay trên Studio
   reset.sql                    # Dọn phiên cũ
 docs/prompts/                  # Prompt dán vào Claude cho Hào và Vỹ
@@ -86,8 +87,8 @@ docs/prompts/                  # Prompt dán vào Claude cho Hào và Vỹ
 | Người | File |
 | --- | --- |
 | **Hào (Người 1)** — Frontend & UX | `src/app/(student)/**`, `src/components/student/**`, `src/components/ui/**`, `src/lib/imageCompress.ts`, `src/lib/format.ts`, `src/app/globals.css` (Tailwind v4: token khai báo bằng `@theme` ở đây, thay cho `tailwind.config.ts`), `public/products/**` |
-| **Vỹ (Người 2)** — AI Core & Backend | `src/types/index.ts`, `src/lib/{seedData,mockData,apiClient,dominoEngine,stateMachine,gemini,numberGuard,scamRules,reframeTemplates,schemas}.ts`, `src/lib/prompts/**`, `src/lib/fallbacks/**`, `src/app/api/**` (trừ `demo/reset`, `health`), `src/lib/__tests__/**`, `vitest.config.ts` |
-| **Tuấn (Người 3)** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,supabaseServer,seedForSession,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
+| **Vỹ (Người 2)** — AI Core & Backend | `src/types/index.ts`, `src/lib/{seedData,mockData,apiClient,dominoEngine,stateMachine,gemini,numberGuard,scamRules,reframeTemplates,schemas}.ts`, `src/lib/prompts/**`, `src/lib/fallbacks/**`, `src/app/api/**` (trừ `demo/reset`, `demo/select-student`, `health`), `src/lib/__tests__/**`, `vitest.config.ts` |
+| **Tuấn (Người 3)** — Ops & Bài nộp | `supabase/**`, `src/lib/{supabase,supabaseServer,seedForSession,mappers,demoReducer}.ts`, `src/hooks/**`, `src/components/{providers,shell,workspace}/**`, `src/app/(workspace)/**`, `src/app/split/**`, `src/app/api/{demo/reset,demo/select-student,health}/**`, `src/app/layout.tsx`, `package.json`, `vercel.json`, `.github/**`, `.env.example`, `README.md`, `docs/**`, `public/samples/**` |
 
 Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do `dominoEngine.ts` tính; mọi chữ trên UI là tiếng Việt.
 
@@ -102,7 +103,7 @@ Luật vàng: UI chỉ gọi `apiClient.*` và `useDemo()`; mọi số tiền do
 ## Supabase
 
 1. Tạo project ở region **Singapore** (`ap-southeast-1`).
-2. SQL Editor → chạy lần lượt `supabase/migrations/0001_init.sql`, `0002_functions.sql`, `0003_realtime_sessions.sql`. (`seed.sql` chỉ để thử tay trên Studio, app không cần.)
+2. SQL Editor → chạy lần lượt `supabase/migrations/0001_init.sql`, `0002_functions.sql`, `0003_realtime_sessions.sql`, `0004_grants_selection.sql`. File 0004 cấp quyền schema `public` cho `anon`/`service_role` (project mới thiếu sẽ bị 401), thêm cột `demo_sessions.selected_student_id` (điện thoại theo sinh viên được chọn) và bảo đảm publication Realtime đủ bảng; chạy lại nhiều lần không sao. (`seed.sql` chỉ để thử tay trên Studio, app không cần.)
 3. Database → Publications → `supabase_realtime`: kiểm tra có đủ 5 bảng `demo_sessions`, `student_profiles`, `transactions`, `risk_alerts`, `interventions` (các file SQL đã thêm sẵn).
 4. Project Settings → API: lấy `Project URL`, `anon` key, `service_role` key.
 5. Kiểm tra: anon key `select` được, `insert` bị từ chối.

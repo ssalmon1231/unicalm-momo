@@ -2,6 +2,7 @@
 import { useDemo } from '@/components/providers/DemoProvider';
 import { USE_MOCKS } from '@/lib/apiClient';
 import { ConnectionDot } from './ConnectionDot';
+import { StudentPicker } from './StudentPicker';
 import { ViewSwitcher } from './ViewSwitcher';
 import { useEmbedded } from './useEmbedded';
 
@@ -21,6 +22,7 @@ export function TopBar() {
       <span className="font-bold text-pink-700">UniCalm</span>
       <ViewSwitcher />
       <div className="ml-auto flex items-center gap-3 text-sm">
+        <StudentPicker />
         <span className="hidden sm:inline text-slate-600">Đồng hồ demo: <b>{formatClock(state.session?.demoClock)}</b></span>
         <button type="button" onClick={jumpToSaleStart} className="rounded-md border border-slate-300 px-2.5 py-1 hover:bg-slate-50">
           Nhảy tới 00:00
