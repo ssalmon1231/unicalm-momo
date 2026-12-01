@@ -10,12 +10,20 @@ import { VelocityChart } from './VelocityChart';
 
 // Chủ file: Tuấn — D2-07. Radar bão Sale 0h00: KPI, biểu đồ vận tốc, tài khoản bị gắn cờ, Copilot.
 export function WorkspaceRadar({ compact = false }: { compact?: boolean }) {
-  const { state } = useDemo();
+  const { state, primaryStudent, selectStudent } = useDemo();
   const [picked, setPicked] = useState<UUID | null>(null);
   const byScore = [...state.alerts].sort((a, b) => b.chronicScore - a.chronicScore);
-  // Mặc định chọn cảnh báo chưa xử lý có điểm cao nhất; giữ lựa chọn nếu còn tồn tại (sau reset id đổi).
-  const selectedId = (picked && state.alerts.some((a) => a.id === picked) ? picked : null)
+  // Cảnh báo đang mở = cảnh báo của sinh viên đang hiện trên điện thoại (chọn ở đây, ở /student hoặc máy khác cùng phiên).
+  // Giữ cảnh báo vừa bấm nếu đúng sinh viên đó; không thì lấy cảnh báo điểm cao nhất của sinh viên; cuối cùng là mặc định cũ.
+  const pickedAlert = picked ? state.alerts.find((a) => a.id === picked) : undefined;
+  const selectedId = (pickedAlert && pickedAlert.studentId === primaryStudent?.id ? pickedAlert.id : null)
+    ?? byScore.find((a) => a.studentId === primaryStudent?.id)?.id
     ?? byScore.find((a) => a.status === 'OPEN' || a.status === 'DRAFTED')?.id ?? byScore[0]?.id ?? null;
+  const onSelect = (alertId: UUID) => {
+    setPicked(alertId);
+    const alert = state.alerts.find((a) => a.id === alertId);
+    if (alert) selectStudent(alert.studentId); // điện thoại đổi theo sinh viên được chọn
+  };
 
   return (
     <section className="space-y-4">
@@ -27,7 +35,7 @@ export function WorkspaceRadar({ compact = false }: { compact?: boolean }) {
       <div className={`grid gap-4 ${compact ? '' : 'xl:grid-cols-[minmax(0,1fr)_400px]'}`}>
         <div className="space-y-4">
           <VelocityChart data={velocitySeries} />
-          <FlaggedAccounts alerts={state.alerts} profiles={state.profiles} selectedId={selectedId} onSelect={setPicked} />
+          <FlaggedAccounts alerts={state.alerts} profiles={state.profiles} selectedId={selectedId} onSelect={onSelect} />
         </div>
         {selectedId && <CopilotPanel key={selectedId} alertId={selectedId} />}
       </div>

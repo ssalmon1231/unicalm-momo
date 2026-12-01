@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import type { RiskAlert, StudentProfile, UUID } from '@/types';
-import { ALERT_STATUS_VI, ALERT_TYPE_VI, SEVERITY_VI, pct } from './labels';
+import { ALERT_STATUS_VI, SEVERITY_VI, alertTypeLabel, pct } from './labels';
 
 // Chủ file: Tuấn — D2-07. Danh sách tài khoản bị gắn cờ, xếp theo điểm.
 interface Props {
@@ -31,7 +31,7 @@ export function FlaggedAccounts({ alerts, profiles, selectedId, onSelect }: Prop
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{nameOf(a.studentId)}</p>
                 <p className="truncate text-xs text-slate-500">
-                  {ALERT_TYPE_VI[a.alertType]} · tái chi 72h {pct(a.metrics.respend72hRatio)} · dùng hạn mức {pct(a.metrics.utilization)}
+                  {alertTypeLabel(a)} · tái chi 72h {pct(a.metrics.respend72hRatio)} · dùng hạn mức {pct(a.metrics.utilization)}
                 </p>
               </div>
               <span className={`rounded px-1.5 py-0.5 text-xs ${sev.className}`}>{sev.label}</span>

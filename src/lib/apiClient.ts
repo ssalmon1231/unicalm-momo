@@ -16,10 +16,15 @@ import {
 } from './mockData';
 import { scamSamples } from './seedData';
 
+/** Chọn sinh viên hiển thị trên điện thoại cho cả phiên demo (null = sinh viên mặc định). Khai báo tại đây, chưa vào hợp đồng types. */
+export interface SelectStudentRequest { sessionId: string; studentId: string | null }
+export interface SelectStudentResponse { sessionId: string; studentId: string | null }
+
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === '1';
 
 export type Endpoint =
-  | 'analyze-sale' | 'checkout/commit' | 'scan-scam' | 'debt-exit' | 'risk-agent' | 'interventions/approve' | 'demo/reset';
+  | 'analyze-sale' | 'checkout/commit' | 'scan-scam' | 'debt-exit' | 'risk-agent' | 'interventions/approve' | 'demo/reset'
+  | 'demo/select-student';
 
 function shouldMockFail(endpoint: Endpoint): boolean {
   if (typeof window === 'undefined') return false;
@@ -74,6 +79,10 @@ export const apiClient = {
   approveIntervention(req: ApproveInterventionRequest) {
     return USE_MOCKS ? mock('interventions/approve', mockApprove)
       : post<ApproveInterventionRequest, ApproveInterventionResponse>('interventions/approve', req);
+  },
+  selectStudent(req: SelectStudentRequest): Promise<ApiResponse<SelectStudentResponse>> {
+    return USE_MOCKS ? mock('demo/select-student', { ...req })
+      : post<SelectStudentRequest, SelectStudentResponse>('demo/select-student', req);
   },
   resetDemo(req: DemoResetRequest = {}) {
     return USE_MOCKS ? mock('demo/reset', mockDemoReset) : post<DemoResetRequest, DemoResetResponse>('demo/reset', req);

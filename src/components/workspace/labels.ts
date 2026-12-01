@@ -10,6 +10,15 @@ export const ALERT_TYPE_VI: Record<AlertType, string> = {
   SCAM_EXPOSURE: 'Nguy cơ lừa đảo',
 };
 
+/**
+ * Nhãn loại cảnh báo theo số liệu thật: seed của Linh là cảnh báo nợ/thu nhập trước sale nhưng tạm mang
+ * alertType CHRONIC_ROLLOVER (chưa có loại DTI) với 0 tháng gối đầu → không gọi là "Gối đầu kéo dài".
+ */
+export function alertTypeLabel(alert: { alertType: AlertType; metrics: { consecutiveRolloverMonths: number } }): string {
+  if (alert.alertType === 'CHRONIC_ROLLOVER' && alert.metrics.consecutiveRolloverMonths === 0) return 'Nợ/thu nhập cao trước sale';
+  return ALERT_TYPE_VI[alert.alertType];
+}
+
 export const SEVERITY_VI: Record<Severity, { label: string; className: string }> = {
   LOW: { label: 'Thấp', className: 'bg-slate-100 text-slate-700' },
   MEDIUM: { label: 'Trung bình', className: 'bg-amber-100 text-amber-800' },

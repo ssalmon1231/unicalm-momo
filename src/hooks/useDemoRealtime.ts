@@ -82,8 +82,11 @@ export function useDemoRealtime(sessionId: UUID | null, dispatch: React.Dispatch
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'transactions', filter }, onRow('transactions'))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'demo_sessions', filter: `id=eq.${sessionId}` },
         (payload: RealtimePostgresChangesPayload<Row>) => {
-          const seededAt = (payload.new as Row).seeded_at as string | undefined;
-          if (seededAt && seededAtRef.current && Date.parse(seededAt) !== Date.parse(seededAtRef.current)) void reloadAll();
+          const row = payload.new as Row;
+          const seededAt = row.seeded_at as string | undefined;
+          if (seededAt && seededAtRef.current && Date.parse(seededAt) !== Date.parse(seededAtRef.current)) { void reloadAll(); return; }
+          // Sinh viên được chọn ở Workspace (0004) → điện thoại ở mọi màn hình cùng phiên đổi theo.
+          if ('selected_student_id' in row) dispatch({ type: 'SELECT_STUDENT', studentId: (row.selected_student_id as UUID | null) ?? null });
         });
 
     dispatch({ type: 'SET_CONNECTION', connection: 'connecting' });
