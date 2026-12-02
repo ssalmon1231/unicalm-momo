@@ -6,12 +6,12 @@ import { buildFinance, buildInterventionCandidates, fallbackPackageIndex } from 
 import { callGeminiStructured, isForceFallback } from '@/lib/gemini';
 import { RISK_PROMPT_VERSION, RISK_SYSTEM, RISK_TASK } from '@/lib/prompts/riskAgent';
 import { riskAgentFallback } from '@/lib/fallbacks/riskAgent';
-import { demoNow, handle } from '../_lib/http';
+import { handle, nowFor } from '../_lib/http';
 import { getAlert, getStudentBundle, saveDraftIntervention } from '../_lib/store';
 import { saleBnplThisMonth } from '../_lib/finance';
 
 export const runtime = 'nodejs';
-export const maxDuration = 15;
+export const maxDuration = 30;
 
 /** UUID tất định từ chuỗi (để bấm "Soạn gói" nhiều lần chỉ tạo 1 bản nháp). */
 function uuidFrom(s: string): string {
@@ -21,9 +21,9 @@ function uuidFrom(s: string): string {
 
 export async function POST(req: Request) {
   return handle(req, riskAgentRequestSchema, async (body) => {
-    const now = demoNow();
     const alert = await getAlert(body.sessionId, body.alertId);
     const { profile, transactions, bills } = await getStudentBundle(body.sessionId, alert.studentId);
+    const now = nowFor(profile);
     const fin = buildFinance(profile, transactions, bills, now);
     const pending = saleBnplThisMonth(transactions, now);
     const principal = pending > 0 ? pending : profile.outstandingBalance;

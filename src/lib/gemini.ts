@@ -1,6 +1,6 @@
 /**
  * GEMINI — lớp gọi AI duy nhất. Chủ file: Người 2.
- * Luồng: cache bộ nhớ (LRU 200) → Gemini (timeout 2.800ms, không retry) → Zod → numberGuard
+ * Luồng: cache bộ nhớ (LRU 200) → Gemini (timeout 8s văn bản / 12s có ảnh, không retry) → Zod → numberGuard
  *        → nếu lỗi/hết giờ/không có key: phản hồi tuyển chọn cho input seed → fallback tất định.
  * Response luôn đúng schema; chỉ khác meta.source ('gemini' | 'cache' | 'fallback').
  */
@@ -13,7 +13,9 @@ import { guardNumbers } from './numberGuard';
 
 /** Đổi model ở đúng 1 chỗ này nếu bản Flash này ngừng hỗ trợ. */
 export const GEMINI_MODEL = 'gemini-2.5-flash';
-export const GEMINI_TIMEOUT_MS = 2_800;
+export const GEMINI_TIMEOUT_MS = 8_000;
+/** Ảnh cần thêm thời gian để đọc và sinh JSON: 12 giây. */
+export const GEMINI_IMAGE_TIMEOUT_MS = 12_000;
 
 export type AiEndpoint = 'analyze-sale' | 'scan-scam' | 'debt-exit' | 'risk-agent';
 
@@ -35,9 +37,13 @@ export interface AiCallOptions<T> {
   curated?: T | null;
   temperature?: number;
   maxOutputTokens?: number;
+  /** Ghi đè timeout của lần gọi này (ms); mặc định 8s văn bản, 12s khi có ảnh. */
+  timeoutMs?: number;
   forceFallback?: boolean;
   /** Kiểm tra thêm sau Zod (vd chosenIndex < số gói). Trả false → dùng fallback. */
   validate?: (value: T) => boolean;
+  /** Bỏ qua numberGuard — dùng cho bước chỉ trích xuất (đọc ảnh): tên món có "400ml", "size 40" không phải số bịa. */
+  skipNumberGuard?: boolean;
 }
 
 export interface AiResult<T> { data: T; source: AiSource; guardTripped: boolean; latencyMs: number; error?: string }
@@ -85,7 +91,13 @@ export async function callGeminiStructured<T>(opts: AiCallOptions<T>): Promise<A
   const started = Date.now();
   const done = (data: T, source: AiSource, guardTripped = false, error?: string): AiResult<T> =>
     ({ data, source, guardTripped, latencyMs: Date.now() - started, error });
-  const offline = (error: string) => done(opts.curated ?? opts.fallback, 'fallback', false, error);
+  const offline = (error: string) => {
+    // Không log khi chủ động ép fallback; còn lại ghi lý do để biết vì sao rơi.
+    if (error !== 'FORCED_FALLBACK') {
+      console.warn('[gemini]', opts.endpoint, error, `${Date.now() - started}ms`);
+    }
+    return done(opts.curated ?? opts.fallback, 'fallback', false, error);
+  };
 
   const key = cacheKey(opts.endpoint, opts.promptVersion, { facts: opts.facts, userData: opts.userData, image: opts.image?.base64.length ? createHash('sha256').update(opts.image.base64).digest('hex') : null });
   const hit = cacheGet<T>(key);
@@ -112,18 +124,28 @@ export async function callGeminiStructured<T>(opts: AiCallOptions<T>): Promise<A
         temperature: opts.temperature ?? 0.4,
         maxOutputTokens: opts.maxOutputTokens ?? 900,
         thinkingConfig: { thinkingBudget: 0 },
-        abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+        abortSignal: AbortSignal.timeout(opts.timeoutMs ?? (opts.image ? GEMINI_IMAGE_TIMEOUT_MS : GEMINI_TIMEOUT_MS)),
       },
     });
     const parsed = opts.schema.safeParse(JSON.parse(res.text ?? ''));
     if (!parsed.success) return offline('SCHEMA_MISMATCH');
     if (opts.validate && !opts.validate(parsed.data)) return offline('VALIDATE_FAILED');
-    const guarded = guardNumbers(parsed.data, opts.curated ?? opts.fallback, opts.facts);
+    const guarded = opts.skipNumberGuard
+      ? { value: parsed.data, tripped: false }
+      : guardNumbers(parsed.data, opts.curated ?? opts.fallback, opts.facts);
     cacheSet(key, guarded.value);
     return done(guarded.value, 'gemini', guarded.tripped);
   } catch (e) {
-    return offline(e instanceof Error ? e.name : 'UNKNOWN');
+    return offline(describeGeminiError(e));
   }
+}
+
+/** Mô tả lỗi gọn để log: tên lỗi + mã HTTP (nếu có) + 160 ký tự đầu message. Không ghi key hay nội dung người dùng. */
+function describeGeminiError(e: unknown): string {
+  if (!(e instanceof Error)) return 'UNKNOWN';
+  const status = (e as { status?: unknown }).status;
+  const statusPart = status === undefined ? '' : ` ${String(status)}`;
+  return `${e.name}${statusPart}: ${e.message.slice(0, 160)}`;
 }
 
 /** Khối QUY TẮC CỨNG dùng chung cho mọi prompt. */

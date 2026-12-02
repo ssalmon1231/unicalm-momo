@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import type { CartItem, Order } from '@/types';
 import { flashSaleItems, DEFAULT_CART_SKUS } from '@/lib/seedData';
 import { useDemo } from '@/components/providers/DemoProvider';
@@ -78,6 +79,16 @@ export function FlashSaleStorefront() {
             <OutcomeCard outcome={outcome} onClose={ic.clearOutcome} />
           </div>
         )}
+
+        <Link
+          href="/student/upload"
+          className="flex min-h-11 items-center justify-between gap-2 rounded-2xl border border-brand/15 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-brand/40 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <span className="truncate">📷 Có giỏ hàng thật? Chụp / tải ảnh giỏ hàng</span>
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M7.5 5l5 5-5 5" />
+          </svg>
+        </Link>
 
         {/* Thanh UniCalm đi kèm bên trong sàn sale ồn ào */}
         {primaryStudent && (

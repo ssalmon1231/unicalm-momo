@@ -47,3 +47,13 @@ function fail(error: ApiError): Response {
 export function demoNow(): string {
   return process.env.DEMO_NOW || '2026-12-12T00:01:00+07:00';
 }
+
+/** Hồ sơ tự khai của người dùng thật (seedKey 'self') — mọi hồ sơ khác là dữ liệu mẫu. */
+export function isRealUser(profile: { seedKey: string }): boolean {
+  return profile.seedKey === 'self';
+}
+
+/** Hồ sơ thật tính theo giờ thực; hồ sơ mẫu giữ đồng hồ demo để bảng A1 ổn định. */
+export function nowFor(profile: { seedKey: string }): string {
+  return isRealUser(profile) ? new Date().toISOString() : demoNow();
+}

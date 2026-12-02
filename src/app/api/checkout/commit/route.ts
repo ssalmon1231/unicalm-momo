@@ -3,9 +3,8 @@ import type { CheckoutCommitResponse, Severity } from '@/types';
 import { checkoutCommitRequestSchema } from '@/lib/schemas';
 import { buildFinance, dominoForOrder, orderTotal } from '@/lib/dominoEngine';
 import { transition } from '@/lib/stateMachine';
-import { demoNow, handle } from '../../_lib/http';
-import { commitCheckout, getStudentBundle } from '../../_lib/store';
-import { analysisTotal } from '../../_lib/analyses';
+import { handle, nowFor } from '../../_lib/http';
+import { commitCheckout, getStudentBundle } from '../../_lib/store';import { analysisTotal } from '../../_lib/analyses';
 import { riskMetrics, saleBnplThisMonth } from '../../_lib/finance';
 
 export const runtime = 'nodejs';
@@ -15,8 +14,8 @@ const SEVERITY_RANK: Severity[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 export async function POST(req: Request) {
   return handle(req, checkoutCommitRequestSchema, async (body) => {
-    const now = demoNow();
     const { profile, transactions, bills } = await getStudentBundle(body.sessionId, body.studentId);
+    const now = nowFor(profile);
     const fin = buildFinance(profile, transactions, bills, now);
     const total = orderTotal(body.order.items);
     const cap = fin.snapshot.saleBudgetCap;
@@ -54,11 +53,17 @@ export async function POST(req: Request) {
     const scoreSeverity: Severity = metrics.chronicScore >= 85 ? 'CRITICAL' : metrics.chronicScore >= 70 ? 'HIGH' : metrics.chronicScore >= 40 ? 'MEDIUM' : 'LOW';
     const severity = metrics.projectedDeficitT1 > 0 && SEVERITY_RANK.indexOf(scoreSeverity) < 2 ? 'HIGH' : scoreSeverity;
 
+    // Nguồn giao dịch theo sku: giỏ tải ảnh / nhập tay là dữ liệu người dùng đưa vào.
+    const uploaded = body.order.items.some((i) => i.sku.startsWith('UPLOAD-'));
+    const manual = body.order.items.some((i) => i.sku.startsWith('MANUAL-'));
+    const merchant = uploaded ? 'Giỏ hàng tải lên' : manual ? 'Giỏ hàng nhập tay' : 'Sàn Flash Sale 12.12';
+    const txSource = uploaded || manual ? 'UPLOAD' : 'STOREFRONT';
+
     const res = await commitCheckout({
       sessionId: body.sessionId, studentId: body.studentId,
       tx: {
-        occurredAt: now, merchant: 'Sàn Flash Sale 12.12', category: 'SHOPPING', amount: total, paymentMethod: 'BNPL',
-        isSale: true, source: 'STOREFRONT', note: body.decision === 'REDUCE' ? 'Đã bớt món sau Modal ma sát' : null,
+        occurredAt: now, merchant, category: 'SHOPPING', amount: total, paymentMethod: 'BNPL',
+        isSale: true, source: txSource, note: body.decision === 'REDUCE' ? 'Đã bớt món sau Modal ma sát' : null,
       },
       saleSpentDelta: total, nextState: next,
       profilePatch: { outstandingBalance: profile.outstandingBalance + total, chronicScore: metrics.chronicScore },

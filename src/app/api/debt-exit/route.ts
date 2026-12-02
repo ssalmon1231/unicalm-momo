@@ -10,19 +10,19 @@ import { callGeminiStructured, isForceFallback } from '@/lib/gemini';
 import { DEBT_PROMPT_VERSION, DEBT_SYSTEM, DEBT_TASK } from '@/lib/prompts/debtExit';
 import { debtExitFallback } from '@/lib/fallbacks/debtExit';
 import { mockDebtExit } from '@/lib/mockData';
-import { demoNow, handle } from '../_lib/http';
+import { handle, isRealUser, nowFor } from '../_lib/http';
 import { acceptDebtExit, getStudentBundle } from '../_lib/store';
 import { saleBnplThisMonth } from '../_lib/finance';
 
 export const runtime = 'nodejs';
-export const maxDuration = 15;
+export const maxDuration = 30;
 
 const LOCKED: SpendCategory[] = ['SHOPPING', 'ENTERTAINMENT'];
 
 export async function POST(req: Request) {
   return handle(req, debtExitRequestSchema, async (body) => {
-    const now = demoNow();
     const { profile, transactions, bills } = await getStudentBundle(body.sessionId, body.studentId);
+    const now = nowFor(profile);
     const fin = buildFinance(profile, transactions, bills, now);
     const pending = saleBnplThisMonth(transactions, now);
     const domino = dominoForOrder(profile, fin, now, { total: pending, installmentMonths: 1 });
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
 
     const facts = { requiredCutPerDay: safe.requiredCutPerDay, dailySafeToSpend: safe.dailySafeToSpend, daysRemaining: safe.daysRemaining,
       microCuts: safe.microCuts, deficitT1, installmentOptions, exitDateEstimate, lockedCategories: LOCKED };
-    const isDemoPlan = safe.requiredCutPerDay === mockDebtExit.plan.requiredCutPerDay;
+    const isDemoPlan = !isRealUser(profile) && safe.requiredCutPerDay === mockDebtExit.plan.requiredCutPerDay;
     const ai = await callGeminiStructured({
       endpoint: 'debt-exit', promptVersion: DEBT_PROMPT_VERSION, systemInstruction: DEBT_SYSTEM, task: DEBT_TASK, facts,
       schema: debtExitAiSchema, fallback: debtExitFallback(safe.requiredCutPerDay, safe.microCuts),

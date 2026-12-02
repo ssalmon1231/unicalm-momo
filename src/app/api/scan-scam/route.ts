@@ -9,7 +9,7 @@ import { scamCurated, scamFallback } from '@/lib/fallbacks/scam';
 import { handle } from '../_lib/http';
 
 export const runtime = 'nodejs';
-export const maxDuration = 15;
+export const maxDuration = 30;
 
 export async function POST(req: Request) {
   return handle(req, scanScamRequestSchema, async (body) => {
