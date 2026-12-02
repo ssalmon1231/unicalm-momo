@@ -17,10 +17,18 @@ export function RedFlagHighlighter({ text, flags }: { text: string; flags: ScamR
   let pos = 0;
   ranges.forEach((r, i) => {
     if (r.start > pos) parts.push(text.slice(pos, r.start));
-    const cls = r.severity === 'CRITICAL' ? 'bg-red-200 text-red-900' : 'bg-amber-200 text-amber-900';
-    parts.push(<mark key={i} className={`rounded px-0.5 ${cls}`}>{text.slice(r.start, r.end)}</mark>);
+    const cls =
+      r.severity === 'CRITICAL'
+        ? 'bg-red-100 text-red-900 underline decoration-red-500 decoration-2 underline-offset-2'
+        : 'bg-amber-100 text-amber-900 underline decoration-amber-500 decoration-2 underline-offset-2';
+    parts.push(<mark key={i} className={`rounded-md px-1 py-0.5 font-medium ${cls}`}>{text.slice(r.start, r.end)}</mark>);
     pos = r.end;
   });
   if (pos < text.length) parts.push(text.slice(pos));
-  return <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{parts}</p>;
+
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-calm-paper p-3">
+      <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-slate-800">{parts}</p>
+    </div>
+  );
 }
