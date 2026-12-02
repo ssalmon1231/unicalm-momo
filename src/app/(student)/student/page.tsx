@@ -5,6 +5,7 @@ import { StateBadge } from '@/components/student/home/StateBadge';
 import { AirlockCard } from '@/components/student/home/AirlockCard';
 import { InterventionBanner } from '@/components/student/home/InterventionBanner';
 import { WalletCard } from '@/components/student/home/WalletCard';
+import { Welcome, useShowWelcome } from '@/components/student/onboarding/Welcome';
 
 /** Tên gọi tiếng Việt là chữ cuối: "Nguyễn Thị Linh" → "Linh". */
 function givenName(fullName: string) {
@@ -13,8 +14,14 @@ function givenName(fullName: string) {
 
 // Chủ file: Hào — D1-08 StudentHome.
 export default function StudentHomePage() {
-  const { state, primaryStudent: s } = useDemo();
+  const { state, primaryStudent: s, selectStudent } = useDemo();
+  const self = state.profiles.find((p) => p.seedKey === 'self') ?? null;
+  // Hook phải gọi trước mọi return sớm (kể cả khi chưa có hồ sơ).
+  // Chỉ hiện màn chào khi phiên đã nạp xong, tránh nháy với người đã có hồ sơ.
+  const showWelcome = useShowWelcome(Boolean(self), state.sessionId !== null);
+  if (showWelcome) return <Welcome sampleName={s ? givenName(s.fullName) : 'Linh'} />;
   if (!s) return null;
+  const viewingSample = s.seedKey !== 'self';
   const nextBill = state.bills
     .filter((b) => b.studentId === s.id && b.status === 'OPEN')
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
@@ -23,6 +30,30 @@ export default function StudentHomePage() {
   return (
     <div className="pb-5">
       <InterventionBanner />
+
+      {viewingSample ? (
+        <div className="mx-4 mt-3 rounded-[1.25rem] border border-brand/20 bg-brand-soft/70 p-3">
+          <p className="text-[12px] leading-relaxed text-slate-700">
+            Bạn đang xem hồ sơ mẫu của {name} (dữ liệu mô phỏng). Muốn UniCalm tính theo số của bạn?
+          </p>
+          {self ? (
+            <button
+              type="button"
+              onClick={() => selectStudent(self.id)}
+              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition hover:bg-brand/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              Về hồ sơ của tôi
+            </button>
+          ) : (
+            <Link
+              href="/student/profile"
+              className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition hover:bg-brand/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              Tạo hồ sơ của tôi
+            </Link>
+          )}
+        </div>
+      ) : null}
 
       {/* Khối đầu trang: không gian dịu mắt + ngân sách sale đã tự khóa */}
       <section className="relative overflow-hidden rounded-b-[2.25rem] bg-gradient-to-b from-calm-blush via-calm-paper to-calm-mist/70 px-4 pb-5 pt-4">
@@ -53,6 +84,14 @@ export default function StudentHomePage() {
             <h1 className="truncate text-lg font-bold tracking-tight text-slate-900">Chào {name}</h1>
             <p className="truncate text-xs text-slate-500">{s.fullName} · {s.schoolLabel}</p>
           </div>
+          {s.seedKey === 'self' ? (
+            <Link
+              href="/student/profile"
+              className="flex min-h-11 shrink-0 items-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-brand/30 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              Sửa hồ sơ
+            </Link>
+          ) : null}
         </header>
 
         <p className="relative mt-3 text-[13px] leading-relaxed text-slate-600">
@@ -71,10 +110,32 @@ export default function StudentHomePage() {
         <nav aria-label="Lối tắt">
           <div className="mb-2.5 flex items-center justify-between px-1">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Trợ lý mùa sale</h2>
-            <span className="text-[11px] text-slate-400">3 công cụ bảo vệ</span>
+            <span className="text-[11px] text-slate-400">4 công cụ bảo vệ</span>
           </div>
 
           <div className="space-y-2.5">
+            <Link
+              href="/student/upload"
+              className="group relative flex min-h-16 items-center gap-3 overflow-hidden rounded-[1.5rem] border border-brand/20 bg-gradient-to-r from-brand-soft via-white to-white p-3.5 shadow-[0_6px_20px_-14px_rgb(165_0_100/0.4)] transition hover:border-brand/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand to-[#d63384] text-white shadow-sm">
+                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z" />
+                  <circle cx="12" cy="13" r="3.2" />
+                </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate text-sm font-bold text-slate-900">Chụp / tải ảnh giỏ hàng</span>
+                  <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">AI</span>
+                </span>
+                <span className="mt-0.5 block text-xs text-slate-600">AI đọc giỏ của bạn, báo trước khi thanh toán</span>
+              </span>
+              <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-brand/60 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7.5 5l5 5-5 5" />
+              </svg>
+            </Link>
+
             <Link
               href="/student/sale"
               className="group relative flex min-h-16 items-center gap-3 overflow-hidden rounded-[1.5rem] border border-orange-200/80 bg-gradient-to-r from-orange-50 via-amber-50/60 to-white p-3.5 shadow-[0_6px_20px_-14px_rgb(234_88_12/0.35)] transition hover:border-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
