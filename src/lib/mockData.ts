@@ -10,7 +10,7 @@
 import type {
   AnalyzeSaleResponse, ApproveInterventionResponse, CheckoutCommitResponse, DebtExitResponse,
   DemoResetResponse, DominoMonth, DominoResult, FinancialSnapshot, Intervention, InterventionPackage,
-  Order, RiskAgentResponse, ScanScamResponse, StudentProfile,
+  Order, ProfileInput, RiskAgentResponse, SaveProfileResponse, ScanScamResponse, StudentProfile,
 } from '@/types';
 import {
   DEFAULT_CART_SKUS, SEED_SESSION_ID, STUDENT_IDS, flashSaleItems, seedAlerts, seedBundle, seedId, seedProfiles,
@@ -102,6 +102,70 @@ export const mockAnalyzeSale: AnalyzeSaleResponse = {
   },
   friction: { required: true, seconds: 30 },
 };
+
+/** Mock cho mode UPLOAD (ảnh giỏ hàng): AI "đọc" đúng giỏ mặc định 950.000đ. */
+export const mockAnalyzeSaleUpload: AnalyzeSaleResponse = {
+  ...mockAnalyzeSale,
+  analysisId: '00000000-0000-4000-8000-a00000000002',
+  extraction: {
+    imageKind: 'cart',
+    items: mockOrder.items,
+    totalDetected: 950_000,
+    confidence: 0.86,
+  },
+};
+
+// ---------- POST /api/profile (hồ sơ tự khai của người dùng thật) ----------
+/** UUID cố định của hồ sơ seedKey 'self' trong chế độ mock. */
+export const MOCK_SELF_PROFILE_ID = '00000000-0000-4000-8000-600000000001';
+
+/** Ghép hồ sơ self + snapshot từ input người dùng khai. Cap = làm tròn nghìn của 0,35 × khả dụng. */
+export function mockSaveProfile(sessionId: string, input: ProfileInput): SaveProfileResponse {
+  const fixedCosts = input.rentPerMonth + input.utilitiesPerMonth + input.foodPerMonth;
+  const disposable = Math.max(0, input.monthlyAllowance - fixedCosts);
+  const cap = Math.round((0.35 * disposable) / 1_000) * 1_000;
+  const now = new Date().toISOString();
+
+  const profile: StudentProfile = {
+    id: MOCK_SELF_PROFILE_ID,
+    sessionId,
+    seedKey: 'self',
+    isPrimary: false,
+    fullName: input.fullName.trim(),
+    schoolLabel: input.schoolLabel.trim(),
+    avatarUrl: null,
+    monthlyAllowance: input.monthlyAllowance,
+    allowanceDay: input.allowanceDay,
+    mealPrice: input.mealPrice,
+    bnplDueDay: input.bnplDueDay,
+    creditLimit: input.creditLimit,
+    baseCreditLimit: input.creditLimit,
+    outstandingBalance: input.outstandingBalance,
+    accountState: 'HEALTHY',
+    saleBudgetCap: cap,
+    saleSpent: 0,
+    airlockArmedAt: null,
+    lockedCategories: [],
+    cooldownUntil: null,
+    chronicScore: 0,
+    consecutiveRolloverMonths: 0,
+    updatedAt: now,
+  };
+
+  const snapshot: FinancialSnapshot = {
+    monthlyAllowance: input.monthlyAllowance,
+    recurringFixedCosts: fixedCosts,
+    disposableAllowance: disposable,
+    variableEssentials: 0,
+    habitualBnpl: 0,
+    alpha: 0.35,
+    saleBudgetCap: cap,
+    saleSpent: 0,
+    saleBudgetRemaining: cap,
+  };
+
+  return { profile, snapshot };
+}
 
 // ---------- POST /api/checkout/commit (decision = PROCEED) ----------
 const linhAfterCheckout: StudentProfile = {

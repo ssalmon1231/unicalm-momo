@@ -7,12 +7,13 @@
  */
 import type {
   AnalyzeSaleRequest, AnalyzeSaleResponse, ApiResponse, ApproveInterventionRequest, ApproveInterventionResponse,
-  CheckoutCommitRequest, CheckoutCommitResponse, DebtExitRequest, DebtExitResponse, DemoResetRequest,
-  DemoResetResponse, RiskAgentRequest, RiskAgentResponse, ScanScamRequest, ScanScamResponse,
+  CheckoutCommitRequest, CheckoutCommitResponse, DebtExitRequest, DebtExitResponse, DeleteProfileRequest,
+  DeleteProfileResponse, DemoResetRequest, DemoResetResponse, RiskAgentRequest, RiskAgentResponse,
+  SaveProfileRequest, SaveProfileResponse, ScanScamRequest, ScanScamResponse,
 } from '@/types';
 import {
-  mockAnalyzeSale, mockApprove, mockCheckoutCancel, mockCheckoutCommit, mockDebtExit, mockDemoReset, mockMeta,
-  mockRiskAgent, mockScanScam,
+  mockAnalyzeSale, mockAnalyzeSaleUpload, mockApprove, mockCheckoutCancel, mockCheckoutCommit, mockDebtExit,
+  mockDemoReset, mockMeta, mockRiskAgent, mockSaveProfile, mockScanScam,
 } from './mockData';
 import { scamSamples } from './seedData';
 
@@ -24,7 +25,7 @@ export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === '1';
 
 export type Endpoint =
   | 'analyze-sale' | 'checkout/commit' | 'scan-scam' | 'debt-exit' | 'risk-agent' | 'interventions/approve' | 'demo/reset'
-  | 'demo/select-student';
+  | 'demo/select-student' | 'profile' | 'profile/delete';
 
 function shouldMockFail(endpoint: Endpoint): boolean {
   if (typeof window === 'undefined') return false;
@@ -55,8 +56,15 @@ async function post<TReq, TRes>(endpoint: Endpoint, body: TReq): Promise<ApiResp
 
 export const apiClient = {
   analyzeSale(req: AnalyzeSaleRequest) {
-    return USE_MOCKS ? mock('analyze-sale', mockAnalyzeSale)
-      : post<AnalyzeSaleRequest, AnalyzeSaleResponse>('analyze-sale', req);
+    if (USE_MOCKS) {
+      const base = req.mode === 'UPLOAD'
+        ? (req.confirmedTotal !== undefined
+          ? { ...mockAnalyzeSaleUpload, orderTotal: req.confirmedTotal }
+          : mockAnalyzeSaleUpload)
+        : mockAnalyzeSale;
+      return mock('analyze-sale', base);
+    }
+    return post<AnalyzeSaleRequest, AnalyzeSaleResponse>('analyze-sale', req);
   },
   commitCheckout(req: CheckoutCommitRequest) {
     return USE_MOCKS ? mock('checkout/commit', req.decision === 'PROCEED' ? mockCheckoutCommit : mockCheckoutCancel)
@@ -83,6 +91,14 @@ export const apiClient = {
   selectStudent(req: SelectStudentRequest): Promise<ApiResponse<SelectStudentResponse>> {
     return USE_MOCKS ? mock('demo/select-student', { ...req })
       : post<SelectStudentRequest, SelectStudentResponse>('demo/select-student', req);
+  },
+  saveProfile(req: SaveProfileRequest) {
+    return USE_MOCKS ? mock('profile', mockSaveProfile(req.sessionId, req.input))
+      : post<SaveProfileRequest, SaveProfileResponse>('profile', req);
+  },
+  deleteProfile(req: DeleteProfileRequest) {
+    return USE_MOCKS ? mock<DeleteProfileResponse>('profile/delete', { deleted: true })
+      : post<DeleteProfileRequest, DeleteProfileResponse>('profile/delete', req);
   },
   resetDemo(req: DemoResetRequest = {}) {
     return USE_MOCKS ? mock('demo/reset', mockDemoReset) : post<DemoResetRequest, DemoResetResponse>('demo/reset', req);
