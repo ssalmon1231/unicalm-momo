@@ -75,7 +75,7 @@ export interface RecurringCost {
 }
 
 /** 3 tháng trọn vẹn trước tháng của `now` (vd now = 12/12 → 09, 10, 11). */
-function lookbackMonths(now: string): string[] {
+export function lookbackMonths(now: string): string[] {
   const cur = vnDate(now).slice(0, 7);
   return [addMonths(cur, -3), addMonths(cur, -2), addMonths(cur, -1)];
 }
