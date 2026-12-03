@@ -28,8 +28,8 @@ export function WorkspaceRadar({ compact = false }: { compact?: boolean }) {
   return (
     <section className="space-y-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-bold">Radar bão Sale 0h00</h1>
-        <p className="text-xs text-slate-500">Dữ liệu đêm 11/12 → 12/12 · cập nhật realtime</p>
+        <h1 className="text-xl font-bold">Đêm sale 0h00: ai đang vay nhiều?</h1>
+        <p className="text-xs text-slate-500">Số đơn trả sau từng phút, cập nhật realtime</p>
       </header>
       <KpiTiles alerts={state.alerts} velocity={velocitySeries} />
       <div className={`grid gap-4 ${compact ? '' : 'xl:grid-cols-[minmax(0,1fr)_400px]'}`}>

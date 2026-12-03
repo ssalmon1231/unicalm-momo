@@ -29,7 +29,7 @@ export function Welcome({ sampleName }: { sampleName: string }) {
           Tiêu tiền chậm lại,<br />để tháng sau nhẹ hơn.
         </h1>
         <p className="mt-3 text-[13px] leading-relaxed text-slate-600">
-          UniCalm đọc giỏ hàng, báo trước khi bạn vượt ngân sách và cùng bạn lập kế hoạch thoát nợ — dựa trên đúng số tiền bạn khai.
+          Chụp giỏ hàng là biết ngay có nên mua, và có kế hoạch trả nợ nếu lỡ vay. Tất cả tính trên đúng số bạn khai.
         </p>
       </div>
 
@@ -38,17 +38,17 @@ export function Welcome({ sampleName }: { sampleName: string }) {
           href="/student/profile"
           className="flex min-h-12 w-full items-center justify-center rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgb(165_0_100/0.55)] transition hover:bg-brand/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          Tạo hồ sơ của tôi (1 phút)
+          Khai hồ sơ của mình (1 phút)
         </Link>
         <button
           type="button"
           onClick={() => setWelcomeSeen()}
           className="flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200/90 bg-white/90 px-4 py-3 text-center text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgb(33_29_41/0.04)] transition hover:border-brand/30 hover:bg-brand-soft/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          Xem hồ sơ mẫu ({sampleName}, dữ liệu mô phỏng)
+          Xem thử với hồ sơ mẫu của {sampleName}
         </button>
         <p className="pt-1 text-center text-[11px] leading-relaxed text-slate-400">
-          Không cần tài khoản. Bạn có thể xóa hồ sơ bất cứ lúc nào.
+          Không cần tài khoản. Xoá hồ sơ lúc nào cũng được.
         </p>
       </div>
     </div>

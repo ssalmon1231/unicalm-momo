@@ -6,7 +6,7 @@ export const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export const ALERT_TYPE_VI: Record<AlertType, string> = {
   CHRONIC_ROLLOVER: 'Gối đầu kéo dài',
-  SALE_VELOCITY_SPIKE: 'Mua dồn dập mùa sale',
+  SALE_VELOCITY_SPIKE: 'Mua dồn dập trong đêm sale',
   SCAM_EXPOSURE: 'Nguy cơ lừa đảo',
 };
 
@@ -19,7 +19,7 @@ export function alertTypeLabel(alert: {
   alertType: AlertType; metrics: { consecutiveRolloverMonths: number; dti: number };
 }): string {
   if (alert.alertType === 'CHRONIC_ROLLOVER' && alert.metrics.consecutiveRolloverMonths === 0) {
-    return alert.metrics.dti >= 0.4 ? 'Nợ/thu nhập cao trước sale' : 'Theo dõi trước sale';
+    return alert.metrics.dti >= 0.4 ? 'Nợ cao so với thu nhập' : 'Chưa gối đầu, chỉ cần để ý';
   }
   return ALERT_TYPE_VI[alert.alertType];
 }

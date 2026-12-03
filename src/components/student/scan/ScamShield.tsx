@@ -62,7 +62,7 @@ export function ScamShield() {
   const [result, setResult] = useState<AsyncState<ScanScamResponse>>({ status: 'idle' });
 
   const scan = async (input: ScamInput, shownText: string) => {
-    if (!state.sessionId) return setInputError('Đang kết nối phiên demo, bạn thử lại sau một giây nhé.');
+    if (!state.sessionId) return setInputError('Trang còn đang mở, bạn đợi một nhịp nhé.');
     setInputError('');
     setScanned(shownText);
     setResult({ status: 'loading', startedAt: now() });
@@ -138,7 +138,7 @@ export function ScamShield() {
               Tin nhắn này có đáng tin không?
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
-              Dán tin nhắn, link hoặc ảnh chụp. UniCalm chỉ ra chiêu thao túng và bước tiếp theo của kẻ gian.
+              Dán tin nhắn, link hay ảnh chụp. Mình chỉ ra chiêu của kẻ gian và việc bạn nên làm.
             </p>
           </div>
           <div aria-hidden className="calm-float flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_8px_20px_-10px_rgb(91_70_144/0.4)] ring-1 ring-violet-200/70">
@@ -172,7 +172,7 @@ export function ScamShield() {
                   <span className="block truncate text-xs font-bold text-slate-800 group-hover:text-brand">{s.labelVi}</span>
                   <span className="block truncate text-[11px] text-slate-500">{s.text}</span>
                 </span>
-                <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">Quét thử</span>
+                <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">Thử luôn</span>
               </button>
             ))}
           </div>
@@ -252,7 +252,7 @@ export function ScamShield() {
           )}
 
           <Button block className="mt-3" onClick={submit} disabled={loading}>
-            {loading ? 'Đang phân tích…' : 'Kiểm tra ngay'}
+            {loading ? 'Đang đọc…' : 'Kiểm tra ngay'}
           </Button>
         </div>
 

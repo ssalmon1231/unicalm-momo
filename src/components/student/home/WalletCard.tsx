@@ -18,7 +18,7 @@ export function WalletCard({ student, nextBill }: { student: StudentProfile; nex
           </span>
           <div>
             <p className="text-sm font-bold text-slate-900">Ví trả sau MoMo</p>
-            <p className="text-[11px] text-slate-500">Theo dõi kỳ thanh toán</p>
+            <p className="text-[11px] text-slate-500">Kỳ này của bạn</p>
           </div>
         </div>
         <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-brand ring-1 ring-brand/15">
@@ -29,7 +29,7 @@ export function WalletCard({ student, nextBill }: { student: StudentProfile; nex
       <div className="p-4">
         <dl className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl bg-calm-paper p-3">
-            <dt className="text-[11px] font-medium text-slate-500">Dư nợ hiện tại</dt>
+            <dt className="text-[11px] font-medium text-slate-500">Đang nợ</dt>
             <dd className="mt-1 text-base font-bold text-slate-900 tabular-nums">{formatVnd(student.outstandingBalance)}</dd>
           </div>
           <div className="rounded-2xl bg-calm-paper p-3">
@@ -45,7 +45,7 @@ export function WalletCard({ student, nextBill }: { student: StudentProfile; nex
               <span className="mt-0.5 text-xs font-bold leading-none tabular-nums">{formatDateVi(nextBill.dueDate)}</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-slate-800">Hóa đơn đến hạn</p>
+              <p className="text-xs font-semibold text-slate-800">Sắp phải trả</p>
               <p className="text-[11px] text-slate-500">Ngày {formatDateVi(nextBill.dueDate, true)}</p>
             </div>
             <p className="shrink-0 text-sm font-bold text-slate-900 tabular-nums">{formatVnd(nextBill.amountDue)}</p>

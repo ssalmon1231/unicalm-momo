@@ -32,7 +32,7 @@ export function InterventionBanner() {
 
       {locked.length > 0 && (
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-pink-100">Tạm khóa:</span>
+          <span className="text-[11px] text-pink-100">Đang khoá:</span>
           {locked.map((c) => (
             <span key={c} className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white ring-1 ring-white/20">
               {CATEGORY_LABEL_VI[c]}

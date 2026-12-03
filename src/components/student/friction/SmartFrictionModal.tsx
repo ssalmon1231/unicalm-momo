@@ -12,13 +12,13 @@ import { FALLBACK_QUESTIONS } from './fallbackQuestions';
 import type { Decision } from './useCheckoutInterceptor';
 
 const TACTIC_META: Record<string, { icon: string; badge: string }> = {
-  COUNTDOWN: { icon: '⏱', badge: 'Đếm ngược gấp' },
-  SCARCITY: { icon: '📦', badge: 'Khan hiếm giả' },
-  FAKE_ANCHOR_PRICE: { icon: '🏷', badge: 'Neo giá ảo' },
-  SOCIAL_PROOF: { icon: '👥', badge: 'Hiệu ứng đám đông' },
-  KOL_PRESSURE: { icon: '📣', badge: 'Áp lực KOL' },
-  BNPL_FRAMING: { icon: '💳', badge: 'Ảo giác trả 0đ' },
-  OTHER: { icon: '✦', badge: 'Tâm lý chốt đơn' },
+  COUNTDOWN: { icon: '⏱', badge: 'Giục bạn gấp' },
+  SCARCITY: { icon: '📦', badge: 'Bảo sắp hết' },
+  FAKE_ANCHOR_PRICE: { icon: '🏷', badge: 'Giá gạch cho oai' },
+  SOCIAL_PROOF: { icon: '👥', badge: 'Khoe đã bán 2,1k' },
+  KOL_PRESSURE: { icon: '📣', badge: 'KOL đang review' },
+  BNPL_FRAMING: { icon: '💳', badge: 'Trả sau 0đ hôm nay' },
+  OTHER: { icon: '✦', badge: 'Chiêu chốt đơn' },
 };
 
 /** Icon cho câu quy đổi (chữ do API trả về, mình chỉ chọn icon theo từ khóa). */
@@ -103,12 +103,12 @@ export function SmartFrictionModal({
 
   let proceedHint = '';
   if (counting) proceedHint = `Mở sau ${modal.secondsLeft} giây`;
-  else if (answered === 0) proceedHint = 'Trả lời ít nhất 1 câu hỏi để mở khóa';
-  else if (failed) proceedHint = 'Cần phân tích xong, bấm Thử lại';
-  else if (!data) proceedHint = 'Đang chờ phân tích';
+  else if (answered === 0) proceedHint = 'trả lời một câu đã';
+  else if (failed) proceedHint = 'chờ mình tính xong, hoặc bấm Thử lại';
+  else if (!data) proceedHint = 'đang tính…';
 
   // Nhịp thở theo đồng hồ sẵn có: đổi chữ mỗi 2 giây, không cần thêm bộ đếm.
-  const breath = counting ? (Math.floor(modal.secondsLeft / 2) % 2 === 0 ? 'Thở ra chậm rãi…' : 'Hít vào nhẹ nhàng…') : 'Bạn đã bình tĩnh hơn rồi';
+  const breath = counting ? (Math.floor(modal.secondsLeft / 2) % 2 === 0 ? 'Thở ra chậm rãi…' : 'Hít vào nhẹ nhàng…') : 'Bình tĩnh rồi đấy';
   const steps: { label: string; state: StepState }[] = [
     { label: 'Thở', state: counting ? 'active' : 'done' },
     { label: 'Hiểu', state: data ? 'done' : counting ? 'todo' : 'active' },
@@ -148,7 +148,7 @@ export function SmartFrictionModal({
           </p>
 
           <h2 id="friction-title" className="mt-3 text-[17px] font-bold leading-snug tracking-tight text-slate-900">
-            {data ? data.ai.headlineVi : <>Khoan đã, giỏ {order ? formatVnd(order.total) : ''} này vượt Ngân sách Sale bạn đã tự khóa.</>}
+            {data ? data.ai.headlineVi : <>Khoan đã. Giỏ {order ? formatVnd(order.total) : ''} này vượt mức bạn tự giữ hôm nay.</>}
           </h2>
 
           {analysis.status === 'success' && (
@@ -171,7 +171,7 @@ export function SmartFrictionModal({
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-amber-400 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <span aria-hidden>⏭</span>
-            <span>Bỏ qua đếm ngược (chế độ giám khảo)</span>
+            <span>Bỏ qua đếm ngược (giám khảo)</span>
           </button>
         )}
 
@@ -190,25 +190,25 @@ export function SmartFrictionModal({
 
         {/* 1. Con số thật */}
         <section aria-label="Con số thật" className="calm-fade-in">
-          <StepHeading n={1} subtitle="So sánh giỏ hàng với mức bạn tự khóa">Con số thật</StepHeading>
+          <StepHeading n={1} subtitle="Giỏ này so với mức bạn tự giữ">Nhìn con số trước đã</StepHeading>
           {data ? (
             <div className="space-y-2.5">
               <div className="overflow-hidden rounded-[1.5rem] border border-red-200/70 bg-gradient-to-br from-red-50 via-calm-blush to-white">
                 <div className="px-4 pb-3.5 pt-4 text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-red-700">Vượt ngân sách Sale 12.12</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-red-700">Vượt mức 12.12 bạn tự giữ</p>
                   <p className="mt-1 text-[34px] font-bold leading-none tracking-tight text-red-700 tabular-nums">
                     {formatVnd(data.overBy)}
                   </p>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-red-200/60 border-t border-dashed border-red-200/80 bg-white/75 text-center">
                   <div className="px-2 py-2.5">
-                    <p className="text-[10px] font-medium text-slate-500">Giỏ hàng hiện tại</p>
+                    <p className="text-[10px] font-medium text-slate-500">Giỏ này</p>
                     <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
                       {order ? formatVnd(order.total) : formatVnd(data.orderTotal)}
                     </p>
                   </div>
                   <div className="px-2 py-2.5">
-                    <p className="text-[10px] font-medium text-slate-500">Ngân sách đã khóa</p>
+                    <p className="text-[10px] font-medium text-slate-500">Mức bạn giữ</p>
                     <p className="mt-0.5 text-xs font-bold text-brand tabular-nums">
                       {formatVnd(data.snapshot.saleBudgetCap)}
                     </p>
@@ -237,7 +237,7 @@ export function SmartFrictionModal({
 
         {/* 2. Hiệu ứng Domino 3 tháng */}
         <section aria-label="Domino 3 tháng" className="calm-fade-in">
-          <StepHeading n={2} subtitle="Dòng tiền dự kiến nếu chốt đơn hôm nay">Hiệu ứng Domino 3 tháng</StepHeading>
+          <StepHeading n={2} subtitle="Mua hôm nay thì 3 tháng tới tiền đi đâu về đâu">Tháng sau sẽ ra sao</StepHeading>
           <div className="rounded-[1.5rem] border border-slate-200/80 bg-white p-3.5 shadow-[0_6px_20px_-14px_rgb(33_29_41/0.14)]">
             {data ? <DominoChart domino={data.domino} /> : failed ? failedNote : <Skeleton className="h-56" />}
           </div>
@@ -245,7 +245,7 @@ export function SmartFrictionModal({
 
         {/* 3. Chiêu FOMO */}
         <section aria-label="Chiêu FOMO" className="calm-fade-in">
-          <StepHeading n={3} subtitle="Nhận diện bẫy tâm lý từ trang bán hàng">Chiêu FOMO trong giỏ này</StepHeading>
+          <StepHeading n={3} subtitle="Mấy chiêu quen thuộc trên trang bán hàng">Sàn đang giục bạn thế nào</StepHeading>
           {data ? (
             <ul className="space-y-2.5">
               {data.ai.fomoTactics.map((t) => {
@@ -279,7 +279,7 @@ export function SmartFrictionModal({
 
         {/* 4. Câu hỏi hạ nhiệt */}
         <section aria-label="Câu hỏi hạ nhiệt" className="calm-fade-in">
-          <StepHeading n={4} subtitle="Trả lời ít nhất 1 câu để lắng nghe mình">Hỏi lại chính mình</StepHeading>
+          <StepHeading n={4} subtitle="Trả lời thật thì bạn tự biết câu trả lời">Mình hỏi một câu</StepHeading>
           <ol className="space-y-2.5">
             {questions.slice(0, modal.revealedQuestions).map((q, idx) => (
               <li
@@ -338,7 +338,7 @@ export function SmartFrictionModal({
               </svg>
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-emerald-800">Gợi ý nhẹ nhàng từ UniCalm</p>
+              <p className="font-bold text-emerald-800">Mình gợi ý thế này</p>
               <p className="mt-0.5 leading-relaxed text-emerald-900/90">{data.ai.gentleSuggestionVi}</p>
             </div>
           </div>
@@ -348,7 +348,7 @@ export function SmartFrictionModal({
         <div className="sticky bottom-0 -mx-4 space-y-2 border-t border-slate-200/80 bg-white/95 px-4 pb-5 pt-3 shadow-[0_-10px_24px_-16px_rgb(33_29_41/0.16)] backdrop-blur">
           <div className="grid grid-cols-[0.95fr_1.35fr] gap-2">
             <Button variant="primary" className="px-3 text-xs sm:text-sm" onClick={() => onDecide('CANCEL')} disabled={submitting}>
-              Hủy đơn
+              Thôi, không mua
             </Button>
             <Button
               variant="secondary"
@@ -356,7 +356,7 @@ export function SmartFrictionModal({
               onClick={() => onDecide('REDUCE')}
               disabled={submitting}
             >
-              Giảm giỏ về mức an toàn
+              Bớt món cho vừa mức
             </Button>
           </div>
           <Button
@@ -366,7 +366,7 @@ export function SmartFrictionModal({
             onClick={() => onDecide('PROCEED')}
             disabled={!canProceed || submitting}
           >
-            {submitting ? 'Đang xử lý…' : canProceed ? 'Tiếp tục mua' : `Tiếp tục mua · ${proceedHint}`}
+            {submitting ? 'Đang xử lý…' : canProceed ? 'Vẫn mua' : `Vẫn mua · ${proceedHint}`}
           </Button>
         </div>
       </div>

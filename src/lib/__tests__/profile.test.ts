@@ -47,7 +47,7 @@ describe('POST /api/profile — kiểm tra đầu vào', () => {
   it('dư nợ 2.000.000 > hạn mức 1.500.000 → đúng câu lỗi', async () => {
     const r = await call(saveProfile, { sessionId: SID, input: { ...input, outstandingBalance: 2_000_000 }, consent: true });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error.messageVi).toBe('Dư nợ không được lớn hơn hạn mức.');
+    if (!r.ok) expect(r.error.messageVi).toBe('Bạn đang nợ nhiều hơn hạn mức. Xem lại hai số này nhé.');
   });
 });
 

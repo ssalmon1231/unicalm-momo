@@ -10,11 +10,11 @@ function PackageList({ pkg }: { pkg: InterventionPackage }) {
   const items: string[] = [];
   if (pkg.installmentSplit) {
     const s = pkg.installmentSplit;
-    items.push(`Chia ${vnd(s.principal)} thành ${s.months} kỳ, mỗi kỳ ${vnd(s.monthlyAmount)}${s.feeWaived ? ', miễn phí' : ''}`);
+    items.push(`Chia ${vnd(s.principal)} thành ${s.months} kỳ, mỗi kỳ ${vnd(s.monthlyAmount)}${s.feeWaived ? ', không phí' : ''}`);
   }
-  if (pkg.airlock) items.push(`Siết ngân sách sale về ${vnd(pkg.airlock.newSaleBudgetCap)} (α = ${pkg.airlock.alpha.toLocaleString('vi-VN')})`);
+  if (pkg.airlock) items.push(`Hạ mức mua trong sale xuống ${vnd(pkg.airlock.newSaleBudgetCap)} (α = ${pkg.airlock.alpha.toLocaleString('vi-VN')})`);
   if (pkg.categorySoftLock) {
-    items.push(`Khóa mềm ${pkg.categorySoftLock.categories.map((c) => CATEGORY_VI[c]).join(', ')} trong ${pkg.categorySoftLock.durationDays} ngày`);
+    items.push(`Tạm khoá ${pkg.categorySoftLock.categories.map((c) => CATEGORY_VI[c]).join(', ')} trong ${pkg.categorySoftLock.durationDays} ngày`);
   }
   if (pkg.limitStep) items.push(`Hạ hạn mức ${vnd(pkg.limitStep.fromLimit)} → ${vnd(pkg.limitStep.toLimit)} (−${pct(pkg.limitStep.stepPct)})`);
   if (pkg.cooldownHours > 0) items.push(`Thời gian hạ nhiệt ${pkg.cooldownHours} giờ`);
@@ -44,7 +44,7 @@ export function CopilotPanel({ alertId }: { alertId: UUID }) {
   const deployed = intervention?.status === 'DEPLOYED';
 
   if (!alert) {
-    return <section className="rounded-xl bg-white p-4 text-sm text-slate-500 shadow-sm">Chọn một tài khoản trong danh sách để xem gói đề xuất.</section>;
+    return <section className="rounded-xl bg-white p-4 text-sm text-slate-500 shadow-sm">Chọn một bạn ở danh sách bên trái để xem gói mình soạn.</section>;
   }
 
   const onDraft = async () => {
@@ -74,10 +74,10 @@ export function CopilotPanel({ alertId }: { alertId: UUID }) {
       </header>
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Tái chi trong 72h</dt><dd className="font-semibold tabular-nums">{pct(alert.metrics.respend72hRatio)}</dd></div>
-        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Gối đầu liên tiếp</dt><dd className="font-semibold tabular-nums">{alert.metrics.consecutiveRolloverMonths} tháng</dd></div>
-        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Nợ / thu nhập (DTI)</dt><dd className="font-semibold tabular-nums">{pct(alert.metrics.dti)}</dd></div>
-        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Thiếu hụt dự kiến T+1</dt><dd className="font-semibold tabular-nums">{vnd(alert.metrics.projectedDeficitT1)}</dd></div>
+        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Tiêu lại trong 72 giờ</dt><dd className="font-semibold tabular-nums">{pct(alert.metrics.respend72hRatio)}</dd></div>
+        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Số tháng gối đầu</dt><dd className="font-semibold tabular-nums">{alert.metrics.consecutiveRolloverMonths} tháng</dd></div>
+        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Nợ trên thu nhập (DTI)</dt><dd className="font-semibold tabular-nums">{pct(alert.metrics.dti)}</dd></div>
+        <div className="rounded-lg bg-slate-50 p-2"><dt className="text-xs text-slate-500">Dự kiến thiếu tiền tháng sau</dt><dd className="font-semibold tabular-nums">{vnd(alert.metrics.projectedDeficitT1)}</dd></div>
       </dl>
 
       {!intervention && (
@@ -91,7 +91,7 @@ export function CopilotPanel({ alertId }: { alertId: UUID }) {
         <div className="space-y-3">
           <div className="rounded-lg border border-slate-200 p-3">
             <p className="mb-1 text-xs font-medium text-slate-500">
-              Bản nháp của Risk Agent {intervention.aiSource === 'fallback' ? '(dự phòng tất định)' : ''}
+              Risk Agent soạn {intervention.aiSource === 'fallback' ? '(mẫu soạn sẵn)' : ''}
             </p>
             <p className="text-sm leading-relaxed">{intervention.aiNarrative}</p>
             {agentData && agentData.ai.rationaleVi.length > 0 && (
@@ -101,18 +101,18 @@ export function CopilotPanel({ alertId }: { alertId: UUID }) {
             )}
           </div>
           <div className="rounded-lg border border-slate-200 p-3">
-            <p className="mb-2 text-xs font-medium text-slate-500">Gói đề xuất (số liệu do engine tính)</p>
+            <p className="mb-2 text-xs font-medium text-slate-500">Gói đề xuất (số do máy tính của UniCalm tính)</p>
             <PackageList pkg={intervention.package} />
           </div>
           <div className="rounded-lg bg-pink-50 p-3">
-            <p className="mb-1 text-xs font-medium text-pink-800">Tin nhắn gửi sinh viên</p>
+            <p className="mb-1 text-xs font-medium text-pink-800">Tin nhắn sẽ gửi bạn ấy</p>
             <p className="text-sm">{intervention.studentMessage}</p>
           </div>
 
           <button type="button" onClick={() => void onApprove()} disabled={deployed || approving}
             aria-disabled={deployed || approving}
             className={`w-full rounded-lg px-4 py-2.5 font-semibold text-white transition ${deployed ? 'cursor-default bg-emerald-600' : 'bg-pink-600 hover:bg-pink-700 disabled:cursor-wait disabled:opacity-60'}`}>
-            {deployed ? '✓ Đã triển khai tới sinh viên' : approving ? 'Đang triển khai…' : 'Approve & Deploy'}
+            {deployed ? '✓ Đã gửi tới bạn ấy' : approving ? 'Đang gửi…' : 'Approve & Deploy'}
           </button>
           {deployed && intervention.deployedAt && (
             <p className="text-center text-xs text-slate-500">

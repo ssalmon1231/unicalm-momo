@@ -23,7 +23,7 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
         <StudentShell>{children}</StudentShell>
       </div>
       <p className="mx-auto mt-3 hidden max-w-[420px] px-2 text-center text-xs leading-relaxed text-slate-500 lg:block">
-        Đang ở chế độ <b className="text-slate-700">Sinh viên</b> — đúng trải nghiệm trên điện thoại. Góc nhìn ngân hàng:
+        Bạn đang xem bản dành cho <b className="text-slate-700">sinh viên</b>. Xem phía ngân hàng:
         <Link href="/workspace" className="mx-1 font-semibold text-pink-700 hover:underline">Quản trị</Link>
         ·
         <Link href="/split" className="mx-1 font-semibold text-pink-700 hover:underline">Demo 2 cột</Link>

@@ -5,7 +5,7 @@ import { formatVnd } from '@/lib/format';
 function untilSale(clock?: string, start?: string): string {
   if (!clock || !start) return '';
   const ms = new Date(start).getTime() - new Date(clock).getTime();
-  if (ms <= 0) return 'Sale đang diễn ra';
+  if (ms <= 0) return 'Sale đang chạy';
   const min = Math.ceil(ms / 60000);
   if (min < 60) return `Sale mở sau ${min} phút`;
   const h = Math.floor(min / 60);
@@ -31,7 +31,7 @@ export function AirlockCard({ student, demoClock, saleStart }: { student: Studen
               <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
             </svg>
           </span>
-          <p className="truncate text-xs font-semibold text-slate-700">Ngân sách 12.12</p>
+          <p className="truncate text-xs font-semibold text-slate-700">Tiền mua 12.12</p>
         </div>
         {until && (
           <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-[10px] font-bold text-brand ring-1 ring-brand/15">
@@ -53,7 +53,7 @@ export function AirlockCard({ student, demoClock, saleStart }: { student: Studen
       <div
         className="relative mt-3.5 h-3 overflow-hidden rounded-full bg-slate-100 p-0.5"
         role="progressbar"
-        aria-label="Đã dùng ngân sách sale"
+        aria-label="Đã tiêu trong mức mua 12.12"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pct)}
@@ -74,7 +74,7 @@ export function AirlockCard({ student, demoClock, saleStart }: { student: Studen
         <p className={over ? 'font-bold text-red-700' : 'font-medium text-slate-700'}>
           Đã dùng {formatVnd(student.saleSpent)}
         </p>
-        <p className="text-slate-500">Ngân sách {formatVnd(student.saleBudgetCap)}</p>
+        <p className="text-slate-500">Mức {formatVnd(student.saleBudgetCap)}</p>
       </div>
 
       <p className="relative mt-3 flex items-start gap-1.5 rounded-2xl bg-calm-paper px-3 py-2 text-[11px] leading-relaxed text-slate-600">

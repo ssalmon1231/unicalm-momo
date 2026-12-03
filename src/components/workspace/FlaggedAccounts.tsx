@@ -14,11 +14,11 @@ interface Props {
 
 export function FlaggedAccounts({ alerts, profiles, selectedId, onSelect }: Props) {
   const rows = [...alerts].sort((a, b) => b.chronicScore - a.chronicScore);
-  const nameOf = (id: string) => profiles.find((p) => p.id === id)?.fullName ?? 'Tài khoản ẩn danh';
+  const nameOf = (id: string) => profiles.find((p) => p.id === id)?.fullName ?? 'Bạn ẩn danh';
   return (
     <section className="rounded-xl bg-white shadow-sm">
-      <h2 className="border-b border-slate-100 px-4 py-3 font-semibold">Tài khoản bị gắn cờ ({rows.length})</h2>
-      {rows.length === 0 && <p className="p-4 text-sm text-slate-500">Chưa có tài khoản nào bị gắn cờ.</p>}
+      <h2 className="border-b border-slate-100 px-4 py-3 font-semibold">Cần để ý ({rows.length})</h2>
+      {rows.length === 0 && <p className="p-4 text-sm text-slate-500">Chưa có ai cần để ý.</p>}
       <ul className="divide-y divide-slate-100">
         {rows.map((a) => {
           const sev = SEVERITY_VI[a.severity];

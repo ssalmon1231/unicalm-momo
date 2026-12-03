@@ -116,7 +116,7 @@ export function DebtExitPlanner() {
               {/* Thẻ định mức tiêu an toàn mỗi ngày */}
               <div className="overflow-hidden rounded-[1.75rem] border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-sky-50/75 shadow-[0_12px_28px_-16px_rgb(41_101_80/0.3)]">
                 <div className="p-4 text-center">
-                  <p className="text-xs font-semibold text-emerald-800">Mỗi ngày bạn có thể tiêu an toàn</p>
+                  <p className="text-xs font-semibold text-emerald-800">Mỗi ngày tiêu được</p>
                   <p className="mt-1.5 text-[34px] font-bold leading-none tracking-tight text-emerald-900 tabular-nums">
                     {formatVnd(plan.dailySafeToSpend)}
                   </p>
@@ -140,7 +140,7 @@ export function DebtExitPlanner() {
               {/* Cắt giảm nhỏ mỗi ngày */}
               <Card>
                 <div className="mb-3 flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">Cắt giảm nhỏ mỗi ngày</h2>
+                  <h2 className="text-sm font-bold text-slate-900">Bớt mỗi ngày một chút</h2>
                   <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                     Dễ duy trì
                   </span>
@@ -171,7 +171,7 @@ export function DebtExitPlanner() {
 
               {/* Tạm khóa danh mục + hạ hạn mức êm */}
               <Card>
-                <h2 className="mb-2.5 text-sm font-bold text-slate-900">Tạm khóa để giữ kế hoạch</h2>
+                <h2 className="mb-2.5 text-sm font-bold text-slate-900">Tạm khoá để giữ kế hoạch</h2>
                 <div className="flex flex-wrap gap-1.5">
                   {plan.lockedCategories.map((c) => (
                     <span
@@ -187,7 +187,7 @@ export function DebtExitPlanner() {
                   ))}
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-calm-paper px-3 py-2.5 text-xs">
-                  <span className="font-medium text-slate-600">Hạn mức Ví trả sau</span>
+                  <span className="font-medium text-slate-600">Hạn mức ví</span>
                   <span className="tabular-nums text-slate-800">
                     <span className="text-slate-400">{formatVnd(plan.nextLimit.fromLimit)}</span>
                     <span aria-hidden className="mx-1.5 text-slate-400">→</span>
@@ -199,7 +199,7 @@ export function DebtExitPlanner() {
               {/* Chia kỳ miễn phí */}
               <Card>
                 <div className="mb-2.5 flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-slate-900">Chia khoản nợ, miễn phí</h2>
+                  <h2 className="text-sm font-bold text-slate-900">Chia nhỏ khoản nợ, không phí</h2>
                   <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">0đ phí</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Số kỳ góp">
@@ -240,7 +240,7 @@ export function DebtExitPlanner() {
                 </div>
               ) : (
                 <Button block onClick={() => void accept()} disabled={accepting}>
-                  {accepting ? 'Đang kích hoạt…' : 'Đồng ý kế hoạch này'}
+                  {accepting ? 'Đang bật…' : 'Mình theo kế hoạch này'}
                 </Button>
               )}
             </div>

@@ -14,9 +14,9 @@ export function OutcomeCard({ outcome, onClose }: { outcome: CheckoutOutcome; on
             🌿
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Quyết định bình tĩnh</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Bạn vừa quyết định tỉnh táo</p>
             <p className="mt-1 text-base font-bold leading-snug">
-              Bạn vừa giữ lại <span className="tabular-nums">{formatVnd(outcome.savedAmount)}</span>
+              Bạn giữ lại được <span className="tabular-nums">{formatVnd(outcome.savedAmount)}</span>
             </p>
             {outcome.meals != null && (
               <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-white">
@@ -50,12 +50,12 @@ export function OutcomeCard({ outcome, onClose }: { outcome: CheckoutOutcome; on
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-bold leading-snug">
-              Đã giảm giỏ về mức an toàn: <span className="tabular-nums">{formatVnd(outcome.order.total)}</span>
+              Đã bớt về mức an toàn: <span className="tabular-nums">{formatVnd(outcome.order.total)}</span>
             </p>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800">
               {outcome.order.items.length > 0
-                ? `Giữ lại: ${outcome.order.items.map((i) => i.nameVi).join(', ')}. Các món khác đã được bỏ ra khỏi giỏ.`
-                : 'Không món nào vừa ngân sách còn lại, giỏ đã được làm trống.'}
+                ? `Giữ: ${outcome.order.items.map((i) => i.nameVi).join(', ')}. Mấy món kia mình bỏ ra rồi.`
+                : 'Món nào cũng vượt mức, nên giỏ đang trống.'}
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ export function OutcomeCard({ outcome, onClose }: { outcome: CheckoutOutcome; on
     return (
       <div className="rounded-[1.5rem] border border-red-200 bg-red-50 p-4 text-sm text-red-900 shadow-xs">
         <p className="font-bold leading-snug">
-          Đã thanh toán <span className="tabular-nums">{formatVnd(outcome.order.total)}</span> bằng Ví trả sau
+          Đã trả <span className="tabular-nums">{formatVnd(outcome.order.total)}</span> bằng Ví trả sau
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-red-800 ring-1 ring-red-200">

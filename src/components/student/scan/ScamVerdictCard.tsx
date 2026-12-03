@@ -70,7 +70,7 @@ export function ScamVerdictCard({ result, meta, sourceText }: { result: ScanScam
       <div className={`relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br p-4 text-white shadow-[0_14px_30px_-14px_rgb(33_29_41/0.4)] ${v.cardCls}`}>
         <span aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10 blur-xl" />
         <div className="relative flex items-center justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/85">Kết luận từ Khiên</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/85">Mình nghĩ thế này</p>
           <span className="rounded-full bg-white/95 px-1 py-0.5 text-slate-800 shadow-xs">
             <AiSourceTag source={meta.source} />
           </span>
@@ -89,7 +89,7 @@ export function ScamVerdictCard({ result, meta, sourceText }: { result: ScanScam
       {sourceText && result.redFlags.length > 0 && (
         <section className="rounded-[1.5rem] border border-slate-200/80 bg-white p-3.5 shadow-xs">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900">Câu thao túng được tô sáng</h2>
+            <h2 className="text-sm font-bold text-slate-900">Câu đáng nghi</h2>
             <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">
               {result.redFlags.length} điểm nghi vấn
             </span>
@@ -100,7 +100,7 @@ export function ScamVerdictCard({ result, meta, sourceText }: { result: ScanScam
 
       {result.redFlags.length > 0 && (
         <section className="rounded-[1.5rem] border border-slate-200/80 bg-white p-3.5 shadow-xs">
-          <h2 className="mb-2.5 text-sm font-bold text-slate-900">Dấu hiệu nguy hiểm</h2>
+          <h2 className="mb-2.5 text-sm font-bold text-slate-900">Vì sao mình nghĩ vậy</h2>
           <ul className="space-y-2">
             {result.redFlags.map((f) => (
               <li
@@ -121,8 +121,8 @@ export function ScamVerdictCard({ result, meta, sourceText }: { result: ScanScam
 
       {result.nextMovesVi.length > 0 && (
         <section className="rounded-[1.5rem] border border-slate-200/80 bg-white p-3.5 shadow-xs">
-          <h2 className="mb-1 text-sm font-bold text-slate-900">Kịch bản kẻ gian nếu bạn làm theo</h2>
-          <p className="mb-3 text-[11px] text-slate-500">Hiểu trước bước tiếp theo để bình tĩnh dừng lại</p>
+          <h2 className="mb-1 text-sm font-bold text-slate-900">Nếu bạn làm theo, chuyện gì tới</h2>
+          <p className="mb-3 text-[11px] text-slate-500">Biết trước để bạn dừng lại</p>
           <ol className="relative ml-2.5 space-y-3 border-l-2 border-red-200 pl-4">
             {result.nextMovesVi.map((m, i) => (
               <li key={m} className="relative rounded-xl bg-calm-paper px-3 py-2 text-xs leading-relaxed text-slate-800">

@@ -15,7 +15,7 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: 'UniCalm — Trợ lý tài chính & chống lừa đảo cho sinh viên',
-  description: 'Hạ nhiệt FOMO mùa sale, mô phỏng domino nợ Ví trả sau, khiên chống lừa đảo và Risk Workspace.',
+  description: 'Bớt tiêu bốc đồng mùa sale, thấy trước nợ tháng sau, và kiểm tra tin nhắn lừa đảo. Kèm màn hình cho đội vận hành rủi ro.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -6,7 +6,7 @@ export default async function AlertDetailPage({ params }: { params: Promise<{ al
   const { alertId } = await params;
   return (
     <section className="mx-auto max-w-2xl space-y-4">
-      <Link href="/workspace" className="text-sm text-pink-700 underline">← Về Radar</Link>
+      <Link href="/workspace" className="text-sm text-pink-700 underline">← Về trang chính</Link>
       <CopilotPanel alertId={alertId} />
     </section>
   );

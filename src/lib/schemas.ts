@@ -52,27 +52,27 @@ export const riskAgentRequestSchema = z.object({ sessionId: uuid, alertId: uuid 
 
 // ===================== Hồ sơ tự khai (POST /api/profile) =====================
 const profileMoney = z.number({ error: 'Số tiền phải là số.' }).int('Số tiền phải là số nguyên đồng.')
-  .min(0, 'Số tiền không được âm.').max(200_000_000, 'Số tiền tối đa 200.000.000đ.');
-const positiveMoney = profileMoney.refine((v) => v > 0, 'Số tiền phải lớn hơn 0.');
-const dayOfMonth = (label: string) => z.number({ error: `${label} phải là số.` }).int(`${label} phải là số nguyên.`)
-  .min(1, `${label} phải từ 1 đến 28.`).max(28, `${label} phải từ 1 đến 28.`);
+  .min(0, 'Số tiền không âm được đâu bạn.').max(200_000_000, 'Trên 200.000.000đ thì mình chưa tính được, bạn xem lại nhé.');
+const positiveMoney = profileMoney.refine((v) => v > 0, 'Ô này cần một con số lớn hơn 0 nhé.');
+const dayOfMonth = () => z.number({ error: 'Chọn ngày giúp mình nhé.' }).int('Chọn ngày giúp mình nhé.')
+  .min(1, 'Chọn ngày từ 1 đến 28 giúp mình nhé.').max(28, 'Chọn ngày từ 1 đến 28 giúp mình nhé.');
 
 export const profileInputSchema = z.object({
-  fullName: z.string({ error: 'Bạn nhập tên (biệt danh cũng được) nhé.' }).trim()
-    .min(1, 'Bạn nhập tên (biệt danh cũng được) nhé.').max(60, 'Tên tối đa 60 ký tự.'),
-  schoolLabel: z.string({ error: 'Bạn nhập trường / tình trạng sinh viên nhé.' }).trim()
-    .max(80, 'Trường / tình trạng tối đa 80 ký tự.'),
+  fullName: z.string({ error: 'Bạn điền tên giúp mình nhé, biệt danh cũng được.' }).trim()
+    .min(1, 'Bạn điền tên giúp mình nhé, biệt danh cũng được.').max(60, 'Tên hơi dài, bạn rút còn 60 ký tự nhé.'),
+  schoolLabel: z.string({ error: 'Bạn điền trường và chỗ ở giúp mình nhé.' }).trim()
+    .max(80, 'Phần này hơi dài, bạn rút còn 80 ký tự nhé.'),
   monthlyAllowance: positiveMoney,
-  allowanceDay: dayOfMonth('Ngày nhận trợ cấp'),
+  allowanceDay: dayOfMonth(),
   rentPerMonth: profileMoney,
   utilitiesPerMonth: profileMoney,
   foodPerMonth: profileMoney,
   mealPrice: positiveMoney,
   creditLimit: profileMoney,
   outstandingBalance: profileMoney,
-  bnplDueDay: dayOfMonth('Ngày đến hạn trả sau'),
+  bnplDueDay: dayOfMonth(),
 }).refine((v) => v.outstandingBalance <= v.creditLimit, {
-  message: 'Dư nợ không được lớn hơn hạn mức.',
+  message: 'Bạn đang nợ nhiều hơn hạn mức. Xem lại hai số này nhé.',
   path: ['outstandingBalance'],
 }) satisfies z.ZodType<ProfileInput>;
 

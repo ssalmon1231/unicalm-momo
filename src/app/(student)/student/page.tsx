@@ -6,6 +6,8 @@ import { AirlockCard } from '@/components/student/home/AirlockCard';
 import { InterventionBanner } from '@/components/student/home/InterventionBanner';
 import { WalletCard } from '@/components/student/home/WalletCard';
 import { Welcome, useShowWelcome } from '@/components/student/onboarding/Welcome';
+import { BootSplash } from '@/components/student/onboarding/BootSplash';
+import { useHydrated } from '@/components/shell/useHydrated';
 
 /** Tên gọi tiếng Việt là chữ cuối: "Nguyễn Thị Linh" → "Linh". */
 function givenName(fullName: string) {
@@ -19,8 +21,12 @@ export default function StudentHomePage() {
   // Hook phải gọi trước mọi return sớm (kể cả khi chưa có hồ sơ).
   // Chỉ hiện màn chào khi phiên đã nạp xong, tránh nháy với người đã có hồ sơ.
   const showWelcome = useShowWelcome(Boolean(self), state.sessionId !== null);
+  // Chưa hydrate thì chỉ vẽ màn chờ: chưa biết người này có hồ sơ hay chưa, nên không
+  // được để hồ sơ mẫu của Linh loé lên rồi mới nhảy sang màn chào.
+  const hydrated = useHydrated();
+  if (!hydrated) return <BootSplash />;
   if (showWelcome) return <Welcome sampleName={s ? givenName(s.fullName) : 'Linh'} />;
-  if (!s) return null;
+  if (!s) return <BootSplash />;
   const viewingSample = s.seedKey !== 'self';
   const nextBill = state.bills
     .filter((b) => b.studentId === s.id && b.status === 'OPEN')
@@ -34,7 +40,7 @@ export default function StudentHomePage() {
       {viewingSample ? (
         <div className="mx-4 mt-3 rounded-[1.25rem] border border-brand/20 bg-brand-soft/70 p-3">
           <p className="text-[12px] leading-relaxed text-slate-700">
-            Bạn đang xem hồ sơ mẫu của {name} (dữ liệu mô phỏng). Muốn UniCalm tính theo số của bạn?
+            Đây là hồ sơ mẫu của {name}. Muốn mình tính theo số thật của bạn?
           </p>
           {self ? (
             <button
@@ -42,14 +48,14 @@ export default function StudentHomePage() {
               onClick={() => selectStudent(self.id)}
               className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition hover:bg-brand/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              Về hồ sơ của tôi
+              Về hồ sơ của mình
             </button>
           ) : (
             <Link
               href="/student/profile"
               className="mt-2 flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition hover:bg-brand/92 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
-              Tạo hồ sơ của tôi
+              Khai hồ sơ của mình
             </Link>
           )}
         </div>
@@ -109,8 +115,8 @@ export default function StudentHomePage() {
         {/* Lối tắt dạng Bento: thẻ nổi bật cho Sàn Sale + 2 ô song song cho Khiên & Thoát nợ */}
         <nav aria-label="Lối tắt">
           <div className="mb-2.5 flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Trợ lý mùa sale</h2>
-            <span className="text-[11px] text-slate-400">4 công cụ bảo vệ</span>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Mùa sale, có mình đây</h2>
+            <span className="text-[11px] text-slate-400">4 thứ giữ bạn khỏi tiêu quá</span>
           </div>
 
           <div className="space-y-2.5">
@@ -126,10 +132,10 @@ export default function StudentHomePage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-bold text-slate-900">Chụp / tải ảnh giỏ hàng</span>
+                  <span className="truncate text-sm font-bold text-slate-900">Chụp giỏ hàng, mình xem giúp</span>
                   <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">AI</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-600">AI đọc giỏ của bạn, báo trước khi thanh toán</span>
+                <span className="mt-0.5 block text-xs text-slate-600">5–12 giây là biết nên mua hay dừng</span>
               </span>
               <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-brand/60 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7.5 5l5 5-5 5" />
@@ -147,10 +153,10 @@ export default function StudentHomePage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-bold text-slate-900">Vào Sàn Sale 12.12</span>
+                  <span className="truncate text-sm font-bold text-slate-900">Vào sàn Sale 12.12</span>
                   <span className="shrink-0 rounded-full bg-orange-500/12 px-2 py-0.5 text-[10px] font-bold text-orange-700">Live</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-600">UniCalm đi cùng bạn lúc thanh toán</span>
+                <span className="mt-0.5 block text-xs text-slate-600">Mình đứng cạnh lúc bạn bấm trả sau</span>
               </span>
               <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-orange-400 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7.5 5l5 5-5 5" />
@@ -169,8 +175,8 @@ export default function StudentHomePage() {
                   </svg>
                 </span>
                 <span className="mt-3 block">
-                  <span className="block text-[13px] font-bold leading-snug text-slate-900">Khiên chống lừa đảo</span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">Dán tin nhắn, link hoặc ảnh đáng ngờ</span>
+                  <span className="block text-[13px] font-bold leading-snug text-slate-900">Tin nhắn này có lừa không?</span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">Dán vào, mình đọc giúp</span>
                 </span>
               </Link>
 
@@ -185,8 +191,8 @@ export default function StudentHomePage() {
                   </svg>
                 </span>
                 <span className="mt-3 block">
-                  <span className="block text-[13px] font-bold leading-snug text-slate-900">Kế hoạch Thoát nợ</span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">Mỗi ngày tiêu bao nhiêu là an toàn</span>
+                  <span className="block text-[13px] font-bold leading-snug text-slate-900">Lỡ vay rồi, gỡ thế nào?</span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">Mỗi ngày tiêu bao nhiêu thì an toàn</span>
                 </span>
               </Link>
             </div>
@@ -197,7 +203,7 @@ export default function StudentHomePage() {
         <div className="flex items-start gap-3 rounded-[1.5rem] border border-emerald-200/75 bg-emerald-50/90 p-4 text-xs leading-relaxed text-emerald-900">
           <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-base shadow-xs">🌿</span>
           <p>
-            <span className="font-bold text-emerald-800">Mẹo bình tĩnh:</span> thêm món vào giỏ rồi chờ 24 giờ. Nếu hôm sau vẫn muốn, đó mới là nhu cầu thật.
+            <span className="font-bold text-emerald-800">Mẹo:</span> cứ cho vào giỏ rồi đi ngủ. Sáng mai vẫn muốn thì mua — lúc đó mới là cần thật.
           </p>
         </div>
       </div>

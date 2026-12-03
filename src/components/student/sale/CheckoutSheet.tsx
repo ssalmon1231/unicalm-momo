@@ -16,7 +16,7 @@ export function CheckoutSheet({
       <div className="space-y-4 px-5 pb-5 pt-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 id="checkout-title" className="text-base font-bold text-slate-900">Giỏ hàng của bạn</h2>
+            <h2 id="checkout-title" className="text-base font-bold text-slate-900">Giỏ của bạn</h2>
             <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[11px] font-bold text-orange-700 tabular-nums">
               {items.length} món
             </span>
@@ -34,7 +34,7 @@ export function CheckoutSheet({
         </div>
 
         {items.length === 0 ? (
-          <p className="rounded-2xl bg-calm-paper py-7 text-center text-sm text-slate-500">Giỏ hàng đang trống.</p>
+          <p className="rounded-2xl bg-calm-paper py-7 text-center text-sm text-slate-500">Chưa chọn món nào.</p>
         ) : (
           <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-calm-paper/60 px-3">
             {items.map((i) => (
@@ -60,7 +60,7 @@ export function CheckoutSheet({
         )}
 
         <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Trả sau theo</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Trả thế nào</p>
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Số kỳ trả sau">
             {([1, 3] as const).map((m) => {
               const active = installmentMonths === m;
@@ -79,7 +79,7 @@ export function CheckoutSheet({
                 >
                   <span className="text-xs font-bold">{m === 1 ? 'Trả 1 lần tháng sau' : 'Chia 3 kỳ'}</span>
                   <span className={`mt-0.5 text-[10px] ${active ? 'text-brand/80' : 'text-slate-500'}`}>
-                    {m === 1 ? 'Thanh toán gọn 1 đợt' : 'Trải đều 3 tháng'}
+                    {m === 1 ? 'Trả một lần cho xong' : 'Chia đều 3 tháng'}
                   </span>
                 </button>
               );
@@ -96,7 +96,7 @@ export function CheckoutSheet({
         </div>
 
         <Button block onClick={onPay} disabled={items.length === 0 || busy}>
-          {busy ? 'Đang xử lý…' : 'Thanh toán bằng Ví trả sau MoMo'}
+          {busy ? 'Đang xử lý…' : 'Trả bằng Ví trả sau'}
         </Button>
 
         <p className="text-center text-[11px] text-slate-500">

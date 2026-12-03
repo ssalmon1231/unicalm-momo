@@ -50,7 +50,7 @@ export function CartUpload() {
 
   async function readImage(image: CompressedImage, seq: number) {
     if (!state.sessionId || !primaryStudent) {
-      setInputError('Phiên đang tải, bạn đợi một chút rồi chọn ảnh lại nhé.');
+      setInputError('Trang còn đang mở, bạn đợi một nhịp rồi chọn ảnh lại nhé.');
       return;
     }
     setOcr({ status: 'loading', startedAt: Date.now() });
@@ -125,7 +125,7 @@ export function CartUpload() {
           </svg>
           Trang chủ
         </Link>
-        <h1 className="flex-1 text-right text-sm font-bold text-slate-900">Chụp / tải ảnh giỏ hàng</h1>
+        <h1 className="flex-1 text-right text-sm font-bold text-slate-900">Chụp giỏ hàng</h1>
       </header>
 
       <div className="space-y-3 px-4 pt-4">
@@ -179,7 +179,7 @@ export function CartUpload() {
         </label>
 
         {!ready ? (
-          <p className="px-1 text-[11px] text-slate-400">Đang kết nối phiên, bạn đợi một chút nhé…</p>
+          <p className="px-1 text-[11px] text-slate-400">Đang mở, bạn đợi một nhịp nhé…</p>
         ) : null}
 
         {compressed && (
@@ -203,7 +203,7 @@ export function CartUpload() {
 
         {reading && (
           <div aria-live="polite" className="rounded-2xl border border-brand/15 bg-white p-4">
-            <p className="text-sm font-bold text-slate-900">UniCalm đang đọc giỏ hàng…</p>
+            <p className="text-sm font-bold text-slate-900">Đang đọc giỏ của bạn…</p>
             <p className="mt-0.5 text-xs text-slate-500">Mất khoảng 5–12 giây. Bạn giữ trang này nhé.</p>
             <div className="mt-3 space-y-2">
               <Skeleton className="h-4 w-3/4" />
@@ -222,7 +222,7 @@ export function CartUpload() {
         {data && (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">Kết quả đọc ảnh</h2>
+              <h2 className="text-sm font-bold text-slate-900">Mình đọc được thế này</h2>
               {ocr.status === 'success' && <AiSourceTag source={ocr.meta.source} />}
             </div>
 
@@ -258,7 +258,7 @@ export function CartUpload() {
               Tổng tiền giỏ hàng
             </label>
             <p className="mb-1 text-[11px] text-slate-400">
-              {readable ? 'Bạn sửa lại nếu AI đọc chưa đúng.' : 'Nhập con số trên trang thanh toán.'}
+              {readable ? 'Sai chỗ nào bạn sửa giúp mình.' : 'Nhập con số trên trang thanh toán.'}
             </p>
             <input
               id="cart-total"
@@ -281,7 +281,7 @@ export function CartUpload() {
 
         {compressed && (
           <Button block onClick={() => void check()} disabled={reading || ic.busy || total <= 0}>
-            {ic.busy ? 'Đang kiểm tra…' : 'Kiểm tra trước khi thanh toán'}
+            {ic.busy ? 'Đang xem…' : 'Xem có nên mua không'}
           </Button>
         )}
       </div>
