@@ -45,6 +45,7 @@ describe('mockData khớp bảng kiểm chứng A1', () => {
     expect(mockAnalyzeSaleUpload.extraction?.imageKind).toBe('cart');
     expect(mockAnalyzeSaleUpload.extraction?.items).toHaveLength(3);
     expect(mockAnalyzeSaleUpload.extraction?.totalDetected).toBe(950_000);
+    expect(mockAnalyzeSaleUpload.extraction?.totalSource).toBe('screen');
     expect(mockAnalyzeSaleUpload.orderTotal).toBe(950_000);
   });
   it('mockSaveProfile trả hồ sơ self, tên đã trim, cap nhỏ hơn khả dụng', () => {

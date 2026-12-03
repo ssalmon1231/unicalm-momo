@@ -110,7 +110,7 @@ export const mockAnalyzeSaleUpload: AnalyzeSaleResponse = {
   extraction: {
     imageKind: 'cart',
     items: mockOrder.items,
-    totalDetected: 950_000,
+    totalDetected: 950_000, totalSource: 'screen' as const,
     confidence: 0.86,
   },
 };

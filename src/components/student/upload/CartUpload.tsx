@@ -255,11 +255,20 @@ export function CartUpload() {
         {compressed && (
           <div className="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
             <label htmlFor="cart-total" className="mb-1 block text-[13px] font-semibold text-slate-700">
-              Tổng tiền giỏ hàng
+              {ex?.totalSource === 'items' ? 'Tổng tiền (mình tạm cộng)' : 'Tổng tiền giỏ hàng'}
             </label>
-            <p className="mb-1 text-[11px] text-slate-400">
-              {readable ? 'Sai chỗ nào bạn sửa giúp mình.' : 'Nhập con số trên trang thanh toán.'}
-            </p>
+            {ex?.totalSource === 'items' ? (
+              <p className="mb-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] leading-relaxed text-amber-900">
+                Ảnh này không có dòng tổng, nên mình chỉ cộng {ex.items.length} món đọc được. Nếu giỏ còn món
+                khác, bạn nhập số tiền ở nút “Thanh toán” cho đúng nhé.
+              </p>
+            ) : (
+              <p className="mb-1 text-[11px] text-slate-400">
+                {ex?.totalSource === 'screen'
+                  ? 'Đọc từ dòng tổng trên ảnh. Sai chỗ nào bạn sửa giúp mình.'
+                  : 'Nhập số tiền ở nút “Thanh toán” của sàn.'}
+              </p>
+            )}
             <input
               id="cart-total"
               type="text"
@@ -274,7 +283,9 @@ export function CartUpload() {
               }}
               onBlur={() => setTotalRaw(null)}
               disabled={reading}
-              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold tabular-nums text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50 disabled:text-slate-400"
+              className={`min-h-11 w-full rounded-xl border bg-white px-3 py-2 text-sm font-semibold tabular-nums text-slate-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 disabled:bg-slate-50 disabled:text-slate-400 ${
+                ex?.totalSource === 'items' ? 'border-amber-300' : 'border-slate-200'
+              }`}
             />
           </div>
         )}

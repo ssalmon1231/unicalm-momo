@@ -143,7 +143,18 @@ export interface FomoTactic { tactic: 'COUNTDOWN' | 'SCARCITY' | 'FAKE_ANCHOR_PR
 export interface CoolingQuestion { id: 'q1' | 'q2' | 'q3'; questionVi: string; optionsVi: string[] }
 export interface AnalyzeSaleResponse {
   analysisId: UUID;
-  extraction: { imageKind: 'cart' | 'livestream' | 'banner' | 'unknown'; items: CartItem[]; totalDetected: VND | null; confidence: number } | null;
+  extraction: {
+    imageKind: 'cart' | 'livestream' | 'banner' | 'unknown';
+    items: CartItem[];
+    totalDetected: VND | null;
+    /**
+     * Con số tổng lấy từ đâu — UI phải nói thật với người dùng:
+     * 'screen' = đọc được dòng tổng trên ảnh, 'items' = chỉ cộng các món đọc được (có thể thiếu món),
+     * 'none' = không có gì để cộng.
+     */
+    totalSource: 'screen' | 'items' | 'none';
+    confidence: number;
+  } | null;
   orderTotal: VND; snapshot: FinancialSnapshot; overBudget: boolean; overBy: VND;
   meal: MealEquivalent; domino: DominoResult; projectedState: AccountState;
   reframesVi: string[];          // từ template tất định

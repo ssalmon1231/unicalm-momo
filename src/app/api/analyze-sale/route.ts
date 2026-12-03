@@ -50,7 +50,9 @@ export async function POST(req: Request) {
         const readItems: CartItem[] = ex.items.map((it, i) => ({
           sku: `UPLOAD-${i + 1}`, nameVi: it.nameVi, price: it.price, originalPrice: it.originalPrice, qty: it.qty,
         }));
-        extraction = { imageKind: ex.imageKind, items: readItems, totalDetected: ex.totalDetected, confidence: ex.confidence };
+        const detected = ex.totalDetected && ex.totalDetected > 0 ? ex.totalDetected : null;
+        const totalSource = detected ? 'screen' : readItems.length > 0 ? 'items' : 'none';
+        extraction = { imageKind: ex.imageKind, items: readItems, totalDetected: detected, totalSource, confidence: ex.confidence };
         // Chỉ tin món khi chắc chắn là giỏ hàng; ảnh khác / độ tin cậy thấp → tổng 0 để UI nhập tay.
         if (ex.imageKind === 'cart' && ex.confidence >= 0.5) items = readItems;
       }
