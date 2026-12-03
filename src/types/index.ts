@@ -200,3 +200,25 @@ export interface SeedBundle {
   session: DemoSession; profiles: StudentProfile[]; transactions: Transaction[]; bills: BnplBill[];
   alerts: RiskAlert[]; flashSaleItems: FlashSaleItem[]; scamSamples: ScamSample[]; velocitySeries: VelocityPoint[];
 }
+
+// ===== POST /api/profile (hồ sơ tự khai của người dùng thật, seedKey 'self') =====
+/** Số liệu người dùng tự khai. Tên 1–60 ký tự, trường ≤ 80 ký tự, ngày 1–28, tiền là số nguyên ≥ 0; trợ cấp và giá bữa > 0; dư nợ ≤ hạn mức. */
+export interface ProfileInput {
+  fullName: string;              // tên hiển thị (biệt danh cũng được), 1–60 ký tự
+  schoolLabel: string;           // trường / tình trạng sinh viên, ≤ 80 ký tự
+  monthlyAllowance: VND;         // tiền nhận mỗi tháng, > 0
+  allowanceDay: number;          // ngày nhận trợ cấp trong tháng, 1–28
+  rentPerMonth: VND;             // tiền trọ / tháng, ≥ 0
+  utilitiesPerMonth: VND;        // điện nước mạng / tháng, ≥ 0
+  foodPerMonth: VND;             // ăn uống thiết yếu / tháng, ≥ 0
+  mealPrice: VND;                // giá 1 bữa mặc định, > 0
+  creditLimit: VND;              // hạn mức Ví trả sau, ≥ 0
+  outstandingBalance: VND;       // dư nợ hiện tại, ≥ 0 và ≤ hạn mức
+  bnplDueDay: number;            // ngày đến hạn trả sau trong tháng, 1–28
+}
+/** Lưu hồ sơ; consent phải là true (bắt buộc đồng ý xử lý dữ liệu). */
+export interface SaveProfileRequest { sessionId: UUID; input: ProfileInput; consent: true }
+export interface SaveProfileResponse { profile: StudentProfile; snapshot: FinancialSnapshot }
+/** Xóa hồ sơ tự khai của phiên hiện tại. */
+export interface DeleteProfileRequest { sessionId: UUID }
+export interface DeleteProfileResponse { deleted: boolean }

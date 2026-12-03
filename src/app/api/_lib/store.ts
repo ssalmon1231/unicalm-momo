@@ -6,9 +6,11 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type {
-  AccountEventType, AccountState, BnplBill, Intervention, InterventionPackage, RiskAlert, StudentProfile, Transaction,
+  AccountEventType, AccountState, BnplBill, Intervention, InterventionPackage, ProfileInput, RiskAlert,
+  SaveProfileResponse, StudentProfile, Transaction,
 } from '@/types';
 import { seedBundle } from '@/lib/seedData';
+import { addMonths, buildFinance, lookbackMonths, vnDate } from '@/lib/dominoEngine';
 import { ApiFailure } from './http';
 
 // ---------- camelCase ↔ snake_case (chỉ cấp 1; metrics/package giữ nguyên JSON camelCase) ----------
@@ -224,4 +226,139 @@ export async function acceptDebtExit(sessionId: string, profile: StudentProfile,
     await c.from('account_events').insert({ session_id: sessionId, student_id: profile.id, from_state: profile.accountState, to_state: patch.accountState, event, reason });
   }
   return rowToCamel<StudentProfile>(row as unknown as Record<string, unknown>);
+}
+
+// ---------- Hồ sơ tự khai của người dùng thật (seedKey 'self') ----------
+const DECLARED_NOTE = 'Khai báo khi tạo hồ sơ';
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** 3 tháng gần nhất: mỗi khoản > 0 thành một dòng/tháng, rơi vào ngày min(28, allowanceDay + 1). */
+export function selfDeclaredTransactions(input: ProfileInput, now: string): Omit<Transaction, 'id' | 'sessionId' | 'studentId'>[] {
+  const day = pad2(Math.min(28, input.allowanceDay + 1));
+  const rows: { merchant: string; category: Transaction['category']; amount: number }[] = [
+    { merchant: 'Tiền trọ (tự khai)', category: 'RENT', amount: input.rentPerMonth },
+    { merchant: 'Điện nước (tự khai)', category: 'UTILITIES', amount: input.utilitiesPerMonth },
+    { merchant: 'Ăn uống (tự khai)', category: 'FOOD_ESSENTIAL', amount: input.foodPerMonth },
+  ];
+  return lookbackMonths(now).flatMap((ym) => rows.filter((r) => r.amount > 0).map((r) => ({
+    occurredAt: `${ym}-${day}T09:00:00+07:00`, merchant: r.merchant, category: r.category, amount: r.amount,
+    paymentMethod: 'WALLET' as const, isSale: false, source: 'UPLOAD' as const, note: DECLARED_NOTE,
+  })));
+}
+
+/** Hóa đơn Ví trả sau từ dư nợ hiện tại: đến hạn ngày bnplDueDay kế tiếp (giờ VN); dư nợ 0 → không có bill. */
+export function selfDeclaredBill(input: ProfileInput, now: string): Omit<BnplBill, 'id' | 'sessionId' | 'studentId'> | null {
+  if (input.outstandingBalance <= 0) return null;
+  const [y, m, d] = vnDate(now).split('-').map(Number);
+  const dueYm = d <= input.bnplDueDay ? `${y}-${pad2(m)}` : addMonths(`${y}-${pad2(m)}`, 1);
+  return {
+    cycleMonth: `${addMonths(dueYm, -1)}-01`,
+    dueDate: `${dueYm}-${pad2(input.bnplDueDay)}`,
+    amountDue: input.outstandingBalance, amountPaid: 0, paidAt: null, respend72h: 0, status: 'OPEN',
+  };
+}
+
+/**
+ * Tạo/sửa hồ sơ self của phiên. Đã có → giữ id, sale_spent, account_state, chronic_score, consent_at.
+ * Giao dịch tự khai và bill OPEN được làm lại từ input; sau đó engine tính lại ngân sách sale.
+ */
+export async function saveSelfProfile(sessionId: string, input: ProfileInput, now: string): Promise<SaveProfileResponse> {
+  const fields = {
+    fullName: input.fullName.trim(), schoolLabel: input.schoolLabel.trim(),
+    monthlyAllowance: input.monthlyAllowance, allowanceDay: input.allowanceDay, mealPrice: input.mealPrice,
+    bnplDueDay: input.bnplDueDay, creditLimit: input.creditLimit, baseCreditLimit: input.creditLimit,
+    outstandingBalance: input.outstandingBalance,
+  };
+  const declared = selfDeclaredTransactions(input, now);
+  const bill = selfDeclaredBill(input, now);
+
+  if (inMemory(sessionId)) {
+    const s = memSession(sessionId);
+    const existing = s.profiles.find((p) => p.seedKey === 'self');
+    const profile: StudentProfile = existing ?? {
+      id: crypto.randomUUID(), sessionId, seedKey: 'self', isPrimary: false, avatarUrl: null,
+      ...fields, accountState: 'HEALTHY', saleBudgetCap: 0, saleSpent: 0, airlockArmedAt: null,
+      lockedCategories: [], cooldownUntil: null, chronicScore: 0, consecutiveRolloverMonths: 0, updatedAt: now,
+    };
+    if (existing) Object.assign(existing, fields, { updatedAt: now });
+    else s.profiles.push(profile);
+
+    s.transactions = s.transactions.filter((t) => !(t.studentId === profile.id && t.note === DECLARED_NOTE));
+    s.transactions.push(...declared.map((t) => ({ ...t, id: crypto.randomUUID(), sessionId, studentId: profile.id })));
+    s.bills = s.bills.filter((b) => !(b.studentId === profile.id && b.status === 'OPEN'));
+    if (bill) s.bills.push({ ...bill, id: crypto.randomUUID(), sessionId, studentId: profile.id });
+
+    const fin = buildFinance(
+      profile, s.transactions.filter((t) => t.studentId === profile.id), s.bills.filter((b) => b.studentId === profile.id), now,
+    );
+    profile.saleBudgetCap = fin.snapshot.saleBudgetCap;
+    profile.airlockArmedAt = now;
+    return { profile: { ...profile }, snapshot: fin.snapshot };
+  }
+
+  const c = db()!;
+  const sess = check(await c.from('demo_sessions').select('id').eq('id', sessionId).maybeSingle());
+  if (!sess) throw new ApiFailure('NOT_FOUND', 'Phiên chưa sẵn sàng, bạn tải lại trang nhé.');
+  const existing = check(
+    await c.from('student_profiles').select('*').eq('session_id', sessionId).eq('seed_key', 'self').maybeSingle(),
+  ) as Record<string, unknown> | null;
+
+  let profileId: string;
+  if (existing) {
+    profileId = String(existing.id);
+    check(await c.from('student_profiles').update({ ...objToSnake(fields), updated_at: now })
+      .eq('id', profileId).eq('session_id', sessionId).select('id').single());
+  } else {
+    const row = check(await c.from('student_profiles').insert({
+      session_id: sessionId, seed_key: 'self', is_primary: false, ...objToSnake(fields),
+      account_state: 'HEALTHY', sale_budget_cap: 0, sale_spent: 0, chronic_score: 0,
+      consecutive_rollover_months: 0, consent_at: now, updated_at: now,
+    }).select('id').single()) as { id: string };
+    profileId = row.id;
+  }
+
+  await c.from('transactions').delete().eq('session_id', sessionId).eq('student_id', profileId).eq('note', DECLARED_NOTE);
+  if (declared.length) {
+    const { error } = await c.from('transactions')
+      .insert(declared.map((t) => ({ ...objToSnake(t), session_id: sessionId, student_id: profileId })));
+    if (error) throw new Error(error.message);
+  }
+  await c.from('bnpl_bills').delete().eq('session_id', sessionId).eq('student_id', profileId).eq('status', 'OPEN');
+  if (bill) {
+    const { error } = await c.from('bnpl_bills').upsert(
+      { ...objToSnake(bill), session_id: sessionId, student_id: profileId }, { onConflict: 'student_id,cycle_month' },
+    );
+    if (error) throw new Error(error.message);
+  }
+
+  const bundle = await getStudentBundle(sessionId, profileId);
+  const fin = buildFinance(bundle.profile, bundle.transactions, bundle.bills, now);
+  const updated = check(await c.from('student_profiles')
+    .update({ sale_budget_cap: fin.snapshot.saleBudgetCap, airlock_armed_at: now, updated_at: now })
+    .eq('id', profileId).eq('session_id', sessionId).select('*').single());
+  return { profile: rowToCamel<StudentProfile>(updated as unknown as Record<string, unknown>), snapshot: fin.snapshot };
+}
+
+/** Xóa hồ sơ self của phiên; bỏ lựa chọn hiển thị nếu đang trỏ vào hồ sơ đó. */
+export async function deleteSelfProfile(sessionId: string): Promise<{ deleted: boolean }> {
+  if (inMemory(sessionId)) {
+    const s = memSession(sessionId);
+    const self = s.profiles.find((p) => p.seedKey === 'self');
+    if (!self) return { deleted: false };
+    s.profiles = s.profiles.filter((p) => p.id !== self.id);
+    s.transactions = s.transactions.filter((t) => t.studentId !== self.id);
+    s.bills = s.bills.filter((b) => b.studentId !== self.id);
+    s.alerts = s.alerts.filter((a) => a.studentId !== self.id);
+    s.interventions = s.interventions.filter((i) => i.studentId !== self.id);
+    return { deleted: true };
+  }
+  const c = db()!;
+  const self = check(
+    await c.from('student_profiles').select('id').eq('session_id', sessionId).eq('seed_key', 'self').maybeSingle(),
+  ) as { id: string } | null;
+  if (!self) return { deleted: false };
+  await c.from('demo_sessions').update({ selected_student_id: null }).eq('id', sessionId).eq('selected_student_id', self.id);
+  const { error } = await c.from('student_profiles').delete().eq('id', self.id).eq('session_id', sessionId);
+  if (error) throw new Error(error.message);
+  return { deleted: true };
 }

@@ -2,7 +2,7 @@
 import type { ApproveInterventionResponse, InterventionPackage } from '@/types';
 import { approveRequestSchema } from '@/lib/schemas';
 import { stateAfterIntervention } from '@/lib/stateMachine';
-import { demoNow, handle } from '../../_lib/http';
+import { handle, nowFor } from '../../_lib/http';
 import { approveIntervention, getIntervention, getStudentBundle } from '../../_lib/store';
 
 export const runtime = 'nodejs';
@@ -10,10 +10,10 @@ export const maxDuration = 15;
 
 export async function POST(req: Request) {
   return handle(req, approveRequestSchema, async (body) => {
-    const now = demoNow();
     const iv = await getIntervention(body.sessionId, body.interventionId);
-    const pkg: InterventionPackage = { ...iv.package, ...(iv.status === 'DRAFT' ? body.packageOverride : {}) } as InterventionPackage;
     const { profile } = await getStudentBundle(body.sessionId, iv.studentId);
+    const now = nowFor(profile);
+    const pkg: InterventionPackage = { ...iv.package, ...(iv.status === 'DRAFT' ? body.packageOverride : {}) } as InterventionPackage;
     const t = stateAfterIntervention(profile.accountState, pkg);
     const res = await approveIntervention({
       sessionId: body.sessionId, interventionId: body.interventionId, idempotencyKey: body.idempotencyKey,
