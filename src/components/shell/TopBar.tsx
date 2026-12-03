@@ -7,7 +7,7 @@ import { ViewSwitcher } from './ViewSwitcher';
 import { useEmbedded } from './useEmbedded';
 
 export function TopBar() {
-  const { state, resetDemo, toggleJudgeMode } = useDemo();
+  const { state, dispatch, resetDemo, toggleJudgeMode } = useDemo();
   const embedded = useEmbedded();
   if (embedded) return null; // trong khung điện thoại của /split
   return (
@@ -16,14 +16,38 @@ export function TopBar() {
       <ViewSwitcher />
       <div className="ml-auto flex min-w-0 items-center gap-2 text-sm sm:gap-3">
         <StudentPicker />
-        <label className="inline-flex cursor-pointer items-center gap-1.5" title="Chế độ giám khảo: bật để xem đủ kịch bản demo">
+        <label
+          className="inline-flex cursor-pointer items-center gap-1.5"
+          title="Giám khảo: đếm ngược 5 giây thay vì 30, hiện đủ 3 câu hỏi và có nút bỏ qua"
+        >
           <input
             type="checkbox"
             checked={state.judgeMode}
-            onChange={toggleJudgeMode}
+            onChange={() => {
+              const turningOn = !state.judgeMode;
+              toggleJudgeMode();
+              dispatch({
+                type: 'PUSH_TOAST',
+                toast: {
+                  id: `judge-${Date.now()}`,
+                  kind: 'info',
+                  titleVi: turningOn ? 'Đang ở chế độ giám khảo' : 'Đang ở chế độ người dùng',
+                  bodyVi: turningOn
+                    ? 'Bảng ma sát đếm 5 giây thay vì 30, hiện đủ 3 câu hỏi và có nút bỏ qua.'
+                    : 'Bảng ma sát đếm đủ 30 giây và hỏi từng câu như người dùng thật.',
+                },
+              });
+            }}
             aria-label="Chế độ giám khảo"
           />
-          <span className="hidden md:inline">Chế độ giám khảo</span>
+          <span className={`hidden md:inline ${state.judgeMode ? 'font-semibold text-pink-700' : ''}`}>
+            Chế độ giám khảo
+          </span>
+          {state.judgeMode ? (
+            <span className="hidden rounded bg-pink-50 px-1.5 py-0.5 text-[10px] font-bold text-pink-700 md:inline">
+              5 giây
+            </span>
+          ) : null}
         </label>
         <button
           type="button"

@@ -164,6 +164,13 @@ export function SmartFrictionModal({
       </div>
 
       <div className="space-y-5 bg-white px-4 pt-2">
+        {!judgeMode && counting && (
+          <p className="rounded-2xl bg-calm-paper px-3 py-2 text-[11px] leading-relaxed text-slate-500">
+            Đang đếm đủ 30 giây như người dùng thật. Bật “Chế độ giám khảo” ở thanh trên để còn 5 giây và
+            hiện đủ 3 câu hỏi.
+          </p>
+        )}
+
         {judgeMode && counting && (
           <button
             type="button"
