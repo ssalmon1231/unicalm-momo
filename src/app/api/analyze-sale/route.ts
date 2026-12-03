@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       const ocr = await callGeminiStructured({
         endpoint: 'analyze-sale', promptVersion: CART_OCR_PROMPT_VERSION, systemInstruction: CART_OCR_SYSTEM,
         task: CART_OCR_TASK, facts: {}, image: body.image, schema: cartOcrSchema,
-        fallback: { extraction: null }, temperature: 0.1, maxOutputTokens: 1200, forceFallback: force,
+        fallback: { extraction: null }, temperature: 0.1, maxOutputTokens: 900, forceFallback: force,
         // Tên món có số (400ml, size 40…) là dữ liệu thật, không phải số AI bịa → bỏ numberGuard.
         skipNumberGuard: true,
       });

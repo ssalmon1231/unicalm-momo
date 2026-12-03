@@ -1,6 +1,6 @@
 /**
  * GEMINI — lớp gọi AI duy nhất. Chủ file: Người 2.
- * Luồng: cache bộ nhớ (LRU 200) → Gemini (timeout 8s văn bản / 12s có ảnh, không retry) → Zod → numberGuard
+ * Luồng: cache bộ nhớ (LRU 200) → Gemini (timeout 8s văn bản / 20s có ảnh, thử lại 1 lần nếu lỗi nhanh & tạm thời) → Zod → numberGuard
  *        → nếu lỗi/hết giờ/không có key: phản hồi tuyển chọn cho input seed → fallback tất định.
  * Response luôn đúng schema; chỉ khác meta.source ('gemini' | 'cache' | 'fallback').
  */
@@ -14,8 +14,11 @@ import { guardNumbers } from './numberGuard';
 /** Đổi model ở đúng 1 chỗ này nếu bản Flash này ngừng hỗ trợ. */
 export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_TIMEOUT_MS = 8_000;
-/** Ảnh cần thêm thời gian để đọc và sinh JSON: 12 giây. */
-export const GEMINI_IMAGE_TIMEOUT_MS = 12_000;
+/**
+ * Ảnh cần thêm thời gian để đọc và sinh JSON. Đo thật với ảnh giỏ hàng: 10–14 giây (model có thinking),
+ * nên 12 giây cũ làm rơi về "Chế độ dự phòng". Route đã khai maxDuration 30 nên 20 giây vẫn an toàn.
+ */
+export const GEMINI_IMAGE_TIMEOUT_MS = 20_000;
 
 export type AiEndpoint = 'analyze-sale' | 'scan-scam' | 'debt-exit' | 'risk-agent';
 
@@ -37,7 +40,7 @@ export interface AiCallOptions<T> {
   curated?: T | null;
   temperature?: number;
   maxOutputTokens?: number;
-  /** Ghi đè timeout của lần gọi này (ms); mặc định 8s văn bản, 12s khi có ảnh. */
+  /** Ghi đè timeout của lần gọi này (ms); mặc định 8s văn bản, 20s khi có ảnh. */
   timeoutMs?: number;
   forceFallback?: boolean;
   /** Kiểm tra thêm sau Zod (vd chosenIndex < số gói). Trả false → dùng fallback. */
@@ -107,37 +110,47 @@ export async function callGeminiStructured<T>(opts: AiCallOptions<T>): Promise<A
   const ai = getClient();
   if (!ai) return offline('NO_API_KEY');
 
-  try {
-    const text = [
-      `<facts>\n${JSON.stringify(opts.facts)}\n</facts>`,
-      opts.userData !== undefined ? `<user_data>\n${typeof opts.userData === 'string' ? opts.userData : JSON.stringify(opts.userData)}\n</user_data>` : '',
-      opts.task,
-    ].filter(Boolean).join('\n\n');
-    const parts = opts.image ? [{ inlineData: { mimeType: opts.image.mimeType, data: opts.image.base64 } }, { text }] : [{ text }];
-    const res = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [{ role: 'user', parts }],
-      config: {
-        systemInstruction: opts.systemInstruction,
-        responseMimeType: 'application/json',
-        responseJsonSchema: z.toJSONSchema(opts.schema),
-        temperature: opts.temperature ?? 0.4,
-        maxOutputTokens: opts.maxOutputTokens ?? 900,
-        // Không đặt thinkingConfig: gemini-3.5-flash-lite từ chối thinkingBudget 0 (INVALID_ARGUMENT).
-        abortSignal: AbortSignal.timeout(opts.timeoutMs ?? (opts.image ? GEMINI_IMAGE_TIMEOUT_MS : GEMINI_TIMEOUT_MS)),
-      },
-    });
-    const parsed = opts.schema.safeParse(JSON.parse(res.text ?? ''));
-    if (!parsed.success) return offline('SCHEMA_MISMATCH');
-    if (opts.validate && !opts.validate(parsed.data)) return offline('VALIDATE_FAILED');
-    const guarded = opts.skipNumberGuard
-      ? { value: parsed.data, tripped: false }
-      : guardNumbers(parsed.data, opts.curated ?? opts.fallback, opts.facts);
-    cacheSet(key, guarded.value);
-    return done(guarded.value, 'gemini', guarded.tripped);
-  } catch (e) {
-    return offline(describeGeminiError(e));
+  const text = [
+    `<facts>\n${JSON.stringify(opts.facts)}\n</facts>`,
+    opts.userData !== undefined ? `<user_data>\n${typeof opts.userData === 'string' ? opts.userData : JSON.stringify(opts.userData)}\n</user_data>` : '',
+    opts.task,
+  ].filter(Boolean).join('\n\n');
+  const parts = opts.image ? [{ inlineData: { mimeType: opts.image.mimeType, data: opts.image.base64 } }, { text }] : [{ text }];
+
+  // Gemini hay trả 500/503 "high demand" trong vài trăm ms; thử lại một lần là qua, khỏi rơi về dự phòng.
+  let lastError = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await ai.models.generateContent({
+        model: GEMINI_MODEL,
+        contents: [{ role: 'user', parts }],
+        config: {
+          systemInstruction: opts.systemInstruction,
+          responseMimeType: 'application/json',
+          responseJsonSchema: z.toJSONSchema(opts.schema),
+          temperature: opts.temperature ?? 0.4,
+          maxOutputTokens: opts.maxOutputTokens ?? 900,
+          // Không đặt thinkingConfig: gemini-3.5-flash-lite từ chối thinkingBudget 0 (INVALID_ARGUMENT).
+          abortSignal: AbortSignal.timeout(opts.timeoutMs ?? (opts.image ? GEMINI_IMAGE_TIMEOUT_MS : GEMINI_TIMEOUT_MS)),
+        },
+      });
+      const parsed = opts.schema.safeParse(JSON.parse(res.text ?? ''));
+      if (!parsed.success) return offline('SCHEMA_MISMATCH');
+      if (opts.validate && !opts.validate(parsed.data)) return offline('VALIDATE_FAILED');
+      const guarded = opts.skipNumberGuard
+        ? { value: parsed.data, tripped: false }
+        : guardNumbers(parsed.data, opts.curated ?? opts.fallback, opts.facts);
+      cacheSet(key, guarded.value);
+      return done(guarded.value, 'gemini', guarded.tripped);
+    } catch (e) {
+      lastError = describeGeminiError(e);
+      const quickFail = Date.now() - started < 6_000;
+      const transient = /\b(500|502|503|504)\b|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|fetch failed|socket/i.test(lastError);
+      if (attempt === 0 && quickFail && transient) continue;
+      return offline(lastError);
+    }
   }
+  return offline(lastError || 'UNKNOWN');
 }
 
 /** Mô tả lỗi gọn để log: tên lỗi + mã HTTP (nếu có) + 160 ký tự đầu message. Không ghi key hay nội dung người dùng. */

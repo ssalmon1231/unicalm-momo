@@ -204,7 +204,7 @@ export function CartUpload() {
         {reading && (
           <div aria-live="polite" className="rounded-2xl border border-brand/15 bg-white p-4">
             <p className="text-sm font-bold text-slate-900">Đang đọc giỏ của bạn…</p>
-            <p className="mt-0.5 text-xs text-slate-500">Mất khoảng 5–12 giây. Bạn giữ trang này nhé.</p>
+            <p className="mt-0.5 text-xs text-slate-500">Mất khoảng 10 giây. Bạn giữ trang này nhé.</p>
             <div className="mt-3 space-y-2">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-4 w-1/2" />

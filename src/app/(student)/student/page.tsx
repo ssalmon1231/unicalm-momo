@@ -156,7 +156,7 @@ export default function StudentHomePage() {
                   <span className="truncate text-sm font-bold text-slate-900">Chụp giỏ hàng, mình xem giúp</span>
                   <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">AI</span>
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-600">5–12 giây là biết nên mua hay dừng</span>
+                <span className="mt-0.5 block text-xs text-slate-600">10 giây là biết nên mua hay dừng</span>
               </span>
               <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-brand/60 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M7.5 5l5 5-5 5" />
