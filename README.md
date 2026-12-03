@@ -136,8 +136,8 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Recharts
 
 ## Tài sản có sẵn, thư viện mã nguồn mở, công cụ AI
 
-_(Tuấn hoàn thiện trước khi nộp — D6-06)_
-
-- Font: Be Vietnam Pro (Google Fonts, SIL Open Font License 1.1).
-- Thư viện mã nguồn mở: xem `package.json` (Next.js MIT, React MIT, Tailwind MIT, Recharts MIT, Zod MIT, supabase-js MIT, @google/genai Apache-2.0, Vitest MIT).
-- Công cụ AI: Gemini API (tính năng sản phẩm); Claude (hỗ trợ viết code và tài liệu).
+- **Font:** Be Vietnam Pro (Google Fonts, SIL Open Font License 1.1), nhúng qua `next/font`.
+- **Thư viện mã nguồn mở:** Next.js (MIT), React (MIT), Tailwind CSS v4 (MIT), Recharts (MIT), Zod (MIT), @supabase/supabase-js (MIT), @google/genai (Apache-2.0), @vercel/functions (Apache-2.0), Vitest (MIT), ESLint (MIT). Danh sách đầy đủ + phiên bản: `package.json`.
+- **Hình ảnh:** không dùng ảnh/illustration tải từ ngoài. Toàn bộ hình sản phẩm, biểu tượng và họa tiết là SVG do nhóm tự vẽ trong `src/components/**` (xem `ProductCard.tsx`). Tên sản phẩm trong sàn sale là hư cấu, không dùng thương hiệu thật.
+- **Dữ liệu:** không dùng bộ dữ liệu nào của bên thứ ba; số liệu demo do nhóm tự đặt (`src/lib/seedData.ts`), dữ liệu người dùng do chính người dùng nhập (xem mục *Nguồn dữ liệu & cơ sở pháp lý*).
+- **Công cụ AI:** Google Gemini API (`gemini-3.5-flash-lite`) là tính năng của sản phẩm; Claude và Mistral Vibe hỗ trợ viết code, rà soát và viết tài liệu trong quá trình làm.

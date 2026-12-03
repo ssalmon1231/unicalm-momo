@@ -15,7 +15,7 @@ export function StudentPicker() {
       <select
         value={primaryStudent?.id ?? ''}
         onChange={(e) => selectStudent(e.target.value || null)}
-        className="max-w-40 rounded-md border border-slate-300 bg-white px-1.5 py-1"
+        className="max-w-24 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-ellipsis sm:max-w-40"
         aria-label="Sinh viên hiển thị trên điện thoại"
       >
         {profiles.map((p) => <option key={p.id} value={p.id}>{p.fullName}</option>)}

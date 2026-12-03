@@ -2,11 +2,14 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-/** Trang gốc: ≥ 1280px → /split, nhỏ hơn → /student (Blueprint A6). */
+/**
+ * Trang gốc: mở thẳng ứng dụng Sinh viên (chế độ người dùng) trên mọi khổ màn hình.
+ * Góc nhìn Quản trị nằm ở /workspace, bản 2 cột ở /split — chuyển bằng thanh trên cùng.
+ */
 export default function Home() {
   const router = useRouter();
   useEffect(() => {
-    router.replace(window.matchMedia('(min-width: 1280px)').matches ? '/split' : '/student');
+    router.replace('/student');
   }, [router]);
   return <p className="p-6 text-center text-slate-500">Đang mở UniCalm…</p>;
 }

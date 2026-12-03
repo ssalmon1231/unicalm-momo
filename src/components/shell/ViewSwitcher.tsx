@@ -2,11 +2,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+// Thứ tự có chủ đích: chế độ người dùng trước, góc nhìn quản trị sau.
 const VIEWS = [
   { href: '/student', label: 'Sinh viên', match: '/student', className: '' },
-  { href: '/workspace', label: 'Workspace', match: '/workspace', className: '' },
-  // Split chỉ hiện trên màn hình ≥ 1280px (Blueprint A6)
-  { href: '/split', label: 'Split', match: '/split', className: 'hidden xl:inline-flex' },
+  { href: '/workspace', label: 'Quản trị', match: '/workspace', className: '' },
+  // Demo 2 cột chỉ hiện trên màn hình ≥ 1280px (Blueprint A6)
+  { href: '/split', label: 'Demo 2 cột', match: '/split', className: 'hidden xl:inline-flex' },
 ] as const;
 
 export function ViewSwitcher() {
