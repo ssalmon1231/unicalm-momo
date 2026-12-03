@@ -64,7 +64,8 @@ export const seedProfiles: StudentProfile[] = [
     fullName: 'Trần Minh Khoa', schoolLabel: 'Sinh viên năm 3 · Thủ Đức',
     monthlyAllowance: 4_000_000, creditLimit: 2_000_000, baseCreditLimit: 2_000_000,
     outstandingBalance: 1_720_000, accountState: 'ROLLOVER_RISK',
-    saleBudgetCap: 150_000, airlockArmedAt: '2026-12-10T00:00:00+07:00',
+    // Engine tính đúng ra 0đ: D = 1.000.000đ nhưng kỳ này phải trả 1.720.000đ → không còn chỗ mua an toàn.
+    saleBudgetCap: 0, airlockArmedAt: '2026-12-10T00:00:00+07:00',
     chronicScore: 82, consecutiveRolloverMonths: 3,
   },
   {
@@ -103,22 +104,95 @@ const MONTHLY_PATTERN: TxSeed[] = [
 ];
 const MONTHS = ['2026-09', '2026-10', '2026-11'];
 
-function buildLinhTransactions(): Transaction[] {
+// ---------- Giao dịch 3 tháng của Khoa (09–11/2026): 3 kỳ gối đầu, tái chi sau trả nợ ----------
+// F = trọ 1.500.000 + điện nước 350.000 + ăn 4 × 287.500 = 3.000.000đ → D = 1.000.000đ
+// → Cap (ROLLOVER_RISK, α 0,15) = 150.000đ, khớp saleBudgetCap trong seed.
+// Mua BNPL 1.100.000 (9) → trả 1.100.000 (10) → 1 ngày sau lại mua 1.450.000 (tái chi 72h);
+// vòng lặp đó lặp lại ở tháng 11 với 1.720.000đ = dư nợ hiện tại.
+const KHOA_PATTERN: TxSeed[] = [
+  [2, 'Nhà trọ Thủ Đức', 'RENT', 1_500_000, 'WALLET'],
+  [5, 'Điện nước nhà trọ', 'UTILITIES', 350_000, 'WALLET'],
+  [3, 'Cơm sinh viên Thủ Đức', 'FOOD_ESSENTIAL', 287_500, 'WALLET'],
+  [10, 'Cơm sinh viên Thủ Đức', 'FOOD_ESSENTIAL', 287_500, 'WALLET'],
+  [17, 'Cơm sinh viên Thủ Đức', 'FOOD_ESSENTIAL', 287_500, 'WALLET'],
+  [24, 'Cơm sinh viên Thủ Đức', 'FOOD_ESSENTIAL', 287_500, 'WALLET'],
+  [4, 'Xe buýt / xe ôm', 'TRANSPORT', 100_000, 'WALLET'],
+  [18, 'Xe buýt / xe ôm', 'TRANSPORT', 100_000, 'WALLET'],
+  [6, 'Giao đồ ăn khuya', 'FOOD_DELIVERY', 150_000, 'WALLET'],
+  [13, 'Trà sữa', 'FOOD_DELIVERY', 120_000, 'WALLET'],
+  [20, 'Giao đồ ăn', 'FOOD_DELIVERY', 95_000, 'WALLET'],
+  [11, 'Shop giày online', 'SHOPPING', 1_100_000, 'BNPL'],
+  [27, 'Rạp phim / game', 'ENTERTAINMENT', 250_000, 'WALLET'],
+];
+
+// ---------- Giao dịch 3 tháng của Thư (09–11/2026): năm 1, mới dùng Ví trả sau ----------
+// F = trọ 1.100.000 + điện nước 200.000 + ăn 4 × 225.000 = 2.200.000đ → D = 800.000đ
+// → Cap (AIRLOCK_WARNING, α 0,25) = 200.000đ, khớp saleBudgetCap trong seed.
+const THU_PATTERN: TxSeed[] = [
+  [2, 'Nhà trọ Quận 10', 'RENT', 1_100_000, 'WALLET'],
+  [5, 'Điện nước nhà trọ', 'UTILITIES', 200_000, 'WALLET'],
+  [3, 'Cơm sinh viên Quận 10', 'FOOD_ESSENTIAL', 225_000, 'WALLET'],
+  [10, 'Cơm sinh viên Quận 10', 'FOOD_ESSENTIAL', 225_000, 'WALLET'],
+  [17, 'Cơm sinh viên Quận 10', 'FOOD_ESSENTIAL', 225_000, 'WALLET'],
+  [24, 'Cơm sinh viên Quận 10', 'FOOD_ESSENTIAL', 225_000, 'WALLET'],
+  [4, 'Xe buýt / xe ôm', 'TRANSPORT', 60_000, 'WALLET'],
+  [18, 'Xe buýt / xe ôm', 'TRANSPORT', 60_000, 'WALLET'],
+  [7, 'Trà sữa', 'FOOD_DELIVERY', 85_000, 'WALLET'],
+  [14, 'Giao đồ ăn', 'FOOD_DELIVERY', 75_000, 'WALLET'],
+  [21, 'Bánh ngọt', 'FOOD_DELIVERY', 95_000, 'WALLET'],
+  [12, 'Shop phụ kiện online', 'SHOPPING', 520_000, 'BNPL'],
+  [26, 'Rạp phim', 'ENTERTAINMENT', 120_000, 'WALLET'],
+];
+
+/** Sinh 3 tháng giao dịch từ một mẫu tháng; id tăng dần, `overrides` đổi số tiền một dòng cụ thể. */
+type TxOverride = { ym: string; day: number; amount: number };
+type TxExtra = [ym: string, day: string, merchant: string, category: SpendCategory, amount: number, method: 'WALLET' | 'BNPL'];
+
+function buildTransactions(
+  studentId: string, pattern: TxSeed[], startAt: number,
+  overrides: TxOverride[] = [], extras: TxExtra[] = [],
+): Transaction[] {
   const out: Transaction[] = [];
-  let n = 1;
+  let n = startAt;
   for (const ym of MONTHS) {
-    for (const [day, merchant, category, amount, method] of MONTHLY_PATTERN) {
+    for (const [day, merchant, category, amount, method] of pattern) {
+      const override = overrides.find((o) => o.ym === ym && o.day === day);
       out.push({
-        id: seedId('tx', n++), sessionId: SEED_SESSION_ID, studentId: STUDENT_IDS.linh,
+        id: seedId('tx', n++), sessionId: SEED_SESSION_ID, studentId,
         occurredAt: `${ym}-${String(day).padStart(2, '0')}T12:00:00+07:00`,
-        merchant, category, amount, paymentMethod: method, isSale: false, source: 'SEED', note: null,
+        merchant, category, amount: override ? override.amount : amount,
+        paymentMethod: method, isSale: false, source: 'SEED', note: null,
       });
     }
+  }
+  for (const [ym, day, merchant, category, amount, method] of extras) {
+    out.push({
+      id: seedId('tx', n++), sessionId: SEED_SESSION_ID, studentId,
+      occurredAt: `${ym}-${day}T12:00:00+07:00`,
+      merchant, category, amount, paymentMethod: method, isSale: false, source: 'SEED', note: null,
+    });
   }
   return out;
 }
 
-export const seedTransactions: Transaction[] = buildLinhTransactions();
+const linhTx = buildTransactions(STUDENT_IDS.linh, MONTHLY_PATTERN, 1);
+// Khoa: khoản mua BNPL leo thang mỗi kỳ gối đầu — 1.100.000 (9) → 1.450.000 (10) → 1.720.000 (11) = dư nợ hiện tại,
+// và trả nợ kỳ trước vào ngày 10 rồi hôm sau mua tiếp (đúng kiểu tái chi trong 72h).
+const khoaTx = buildTransactions(STUDENT_IDS.khoa, KHOA_PATTERN, 101, [
+  { ym: '2026-10', day: 11, amount: 1_450_000 },
+  { ym: '2026-11', day: 11, amount: 1_720_000 },
+], [
+  ['2026-10', '10', 'Thanh toán Ví trả sau', 'BNPL_REPAYMENT', 1_100_000, 'WALLET'],
+  ['2026-11', '10', 'Thanh toán Ví trả sau', 'BNPL_REPAYMENT', 1_450_000, 'WALLET'],
+]);
+// Thư: kỳ 11 mua 640.000đ = dư nợ hiện tại; kỳ 10 (520.000đ) đã trả chậm 1 kỳ → 1 tháng gối đầu.
+const thuTx = buildTransactions(STUDENT_IDS.thu, THU_PATTERN, 201, [
+  { ym: '2026-11', day: 12, amount: 640_000 },
+], [
+  ['2026-11', '10', 'Thanh toán Ví trả sau (trả bù kỳ trước)', 'BNPL_REPAYMENT', 520_000, 'WALLET'],
+]);
+
+export const seedTransactions: Transaction[] = [...linhTx, ...khoaTx, ...thuTx];
 
 // ---------- Bill Ví trả sau ----------
 export const seedBills: BnplBill[] = [

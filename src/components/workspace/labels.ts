@@ -11,11 +11,16 @@ export const ALERT_TYPE_VI: Record<AlertType, string> = {
 };
 
 /**
- * Nhãn loại cảnh báo theo số liệu thật: seed của Linh là cảnh báo nợ/thu nhập trước sale nhưng tạm mang
- * alertType CHRONIC_ROLLOVER (chưa có loại DTI) với 0 tháng gối đầu → không gọi là "Gối đầu kéo dài".
+ * Nhãn loại cảnh báo theo số liệu thật. Seed của Linh là cảnh báo *trước sale* (dùng hạn mức 39%,
+ * DTI 30%, 0 tháng gối đầu) nhưng tạm mang alertType CHRONIC_ROLLOVER vì bảng risk_alerts chỉ cho
+ * 3 loại → không gọi là "Gối đầu kéo dài". Chỉ gắn nhãn nợ/thu nhập cao khi DTI thật sự cao.
  */
-export function alertTypeLabel(alert: { alertType: AlertType; metrics: { consecutiveRolloverMonths: number } }): string {
-  if (alert.alertType === 'CHRONIC_ROLLOVER' && alert.metrics.consecutiveRolloverMonths === 0) return 'Nợ/thu nhập cao trước sale';
+export function alertTypeLabel(alert: {
+  alertType: AlertType; metrics: { consecutiveRolloverMonths: number; dti: number };
+}): string {
+  if (alert.alertType === 'CHRONIC_ROLLOVER' && alert.metrics.consecutiveRolloverMonths === 0) {
+    return alert.metrics.dti >= 0.4 ? 'Nợ/thu nhập cao trước sale' : 'Theo dõi trước sale';
+  }
   return ALERT_TYPE_VI[alert.alertType];
 }
 

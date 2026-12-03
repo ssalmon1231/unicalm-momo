@@ -35,7 +35,10 @@ describe('mockData khớp bảng kiểm chứng A1', () => {
     expect(seedBundle.velocitySeries).toHaveLength(21);
   });
   it('3 tháng giao dịch của Linh suy ra F = 2.500.000đ mỗi tháng', () => {
-    const fixed = seedBundle.transactions.filter((t) => ['RENT', 'UTILITIES', 'FOOD_ESSENTIAL'].includes(t.category));
+    const linh = seedBundle.profiles.find((p) => p.seedKey === 'linh')!;
+    const fixed = seedBundle.transactions.filter(
+      (t) => t.studentId === linh.id && ['RENT', 'UTILITIES', 'FOOD_ESSENTIAL'].includes(t.category),
+    );
     expect(fixed.reduce((s, t) => s + t.amount, 0)).toBe(2_500_000 * 3);
   });
   it('mock ảnh giỏ UPLOAD đọc được 3 món, tổng 950.000đ', () => {
