@@ -12,7 +12,7 @@ import type { AiSource, ImagePayload } from '@/types';
 import { guardNumbers } from './numberGuard';
 
 /** Đổi model ở đúng 1 chỗ này nếu bản Flash này ngừng hỗ trợ. */
-export const GEMINI_MODEL = 'gemini-2.5-flash';
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const GEMINI_TIMEOUT_MS = 8_000;
 /** Ảnh cần thêm thời gian để đọc và sinh JSON: 12 giây. */
 export const GEMINI_IMAGE_TIMEOUT_MS = 12_000;
@@ -123,7 +123,7 @@ export async function callGeminiStructured<T>(opts: AiCallOptions<T>): Promise<A
         responseJsonSchema: z.toJSONSchema(opts.schema),
         temperature: opts.temperature ?? 0.4,
         maxOutputTokens: opts.maxOutputTokens ?? 900,
-        thinkingConfig: { thinkingBudget: 0 },
+        // Không đặt thinkingConfig: gemini-3.5-flash-lite từ chối thinkingBudget 0 (INVALID_ARGUMENT).
         abortSignal: AbortSignal.timeout(opts.timeoutMs ?? (opts.image ? GEMINI_IMAGE_TIMEOUT_MS : GEMINI_TIMEOUT_MS)),
       },
     });

@@ -29,6 +29,8 @@ export function CartUpload() {
   const [pendingOrder, setPendingOrder] = useState<Order | null>(null);
 
   const reading = ocr.status === 'loading';
+  // Chưa có phiên/hồ sơ thì chưa cho chọn ảnh (tránh báo "Phiên đang tải" ngay sau khi mở trang).
+  const ready = Boolean(state.sessionId && primaryStudent);
   const data = ocr.status === 'success' ? ocr.data : null;
   const ex = data?.extraction ?? null;
   const readable = !!ex && ex.imageKind === 'cart' && ex.confidence >= 0.5 && ex.items.length > 0;
@@ -63,7 +65,9 @@ export function CartUpload() {
       return;
     }
     setOcr({ status: 'success', data: res.data, meta: res.meta });
-    setTotal(res.data.extraction?.totalDetected ?? res.data.orderTotal);
+    // Model có thể trả 0 khi không thấy "Tổng thanh toán" → coi như chưa đọc được, dùng tổng các món.
+    const detected = res.data.extraction?.totalDetected ?? 0;
+    setTotal(detected > 0 ? detected : res.data.orderTotal);
   }
 
   async function onFile(file: File | undefined) {
@@ -142,7 +146,7 @@ export function CartUpload() {
           accept="image/*"
           capture="environment"
           className="sr-only"
-          disabled={reading}
+          disabled={reading || !ready}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = ''; // chọn lại đúng ảnh vừa chọn vẫn kích hoạt onChange
@@ -152,9 +156,9 @@ export function CartUpload() {
 
         <label
           htmlFor="cart-image"
-          aria-disabled={reading}
+          aria-disabled={reading || !ready}
           className={`flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-[1.5rem] border-2 border-dashed border-brand/35 bg-brand-soft/40 p-4 text-center transition hover:border-brand hover:bg-brand-soft/70 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand ${
-            reading ? 'pointer-events-none opacity-60' : 'cursor-pointer'
+            reading || !ready ? 'pointer-events-none opacity-60' : 'cursor-pointer'
           }`}
         >
           {compressed ? (
@@ -173,6 +177,10 @@ export function CartUpload() {
             </>
           )}
         </label>
+
+        {!ready ? (
+          <p className="px-1 text-[11px] text-slate-400">Đang kết nối phiên, bạn đợi một chút nhé…</p>
+        ) : null}
 
         {compressed && (
           <div className="grid grid-cols-2 gap-2.5">

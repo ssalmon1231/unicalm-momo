@@ -17,7 +17,7 @@ ${HARD_RULES}
 Trả đúng một object JSON có khóa "extraction":
 - imageKind: "cart" nếu là giỏ hàng/trang thanh toán; "livestream" nếu là màn livestream; "banner" nếu là ảnh khuyến mãi; "unknown" nếu không rõ.
 - items: tối đa 10 món thấy RÕ trong ảnh. Mỗi món: nameVi (tên trên ảnh, ≤ 80 ký tự), price (giá 1 món sau giảm), originalPrice (giá bị gạch nếu có, không có thì bằng price), qty (mặc định 1).
-- totalDetected: ưu tiên con số cạnh "Tổng thanh toán" / "Tổng tiền"; không thấy rõ thì null.
+- totalDetected: ưu tiên con số cạnh "Tổng thanh toán" / "Tổng tiền"; không thấy rõ thì null (tuyệt đối KHÔNG trả 0).
 - confidence: 0–1, mức chắc chắn bạn đã đọc đúng giỏ.
 
 [QUY TẮC]
