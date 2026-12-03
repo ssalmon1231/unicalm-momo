@@ -1,5 +1,6 @@
 'use client';
 import { useDemo } from '@/components/providers/DemoProvider';
+import { useHydrated } from './useHydrated';
 
 /**
  * Chọn sinh viên hiển thị trên điện thoại (Tuấn). Đổi ở đây = đổi cho cả phiên demo:
@@ -7,7 +8,9 @@ import { useDemo } from '@/components/providers/DemoProvider';
  */
 export function StudentPicker() {
   const { state, primaryStudent, selectStudent } = useDemo();
-  if (state.profiles.length < 2) return null;
+  const hydrated = useHydrated();
+  // Trước khi có phiên thật, state.profiles còn là dữ liệu mẫu → không hiện tên ai cả.
+  if (!hydrated || state.sessionId === null || state.profiles.length < 2) return null;
   const profiles = [...state.profiles].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
   return (
     <label className="inline-flex items-center gap-1.5">

@@ -24,9 +24,30 @@ export default function StudentHomePage() {
   // Chưa hydrate thì chỉ vẽ màn chờ: chưa biết người này có hồ sơ hay chưa, nên không
   // được để hồ sơ mẫu của Linh loé lên rồi mới nhảy sang màn chào.
   const hydrated = useHydrated();
-  if (!hydrated) return <BootSplash />;
-  if (showWelcome) return <Welcome sampleName={s ? givenName(s.fullName) : 'Linh'} />;
-  if (!s) return <BootSplash />;
+  // Chưa hydrate, hoặc chưa có phiên thật: state.profiles lúc này vẫn là 3 hồ sơ mẫu (Linh/Khoa/Thư)
+  // nên tuyệt đối không vẽ trang chủ — nếu không sẽ thấy hồ sơ của Linh loé lên rồi mới sang màn chào.
+  if (!hydrated || state.sessionId === null || !s) {
+    // Nếu nối phiên thất bại thì báo rõ, đừng để màn chờ treo mãi.
+    if (state.connection === 'offline') {
+      return (
+        <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+          <p className="text-sm font-bold text-slate-800">Chưa nối được với UniCalm</p>
+          <p className="text-xs leading-relaxed text-slate-500">
+            Có thể mạng đang chập chờn. Bạn tải lại trang giúp mình nhé.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="min-h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white"
+          >
+            Tải lại
+          </button>
+        </div>
+      );
+    }
+    return <BootSplash />;
+  }
+  if (showWelcome) return <Welcome sampleName={givenName(s.fullName)} />;
   const viewingSample = s.seedKey !== 'self';
   const nextBill = state.bills
     .filter((b) => b.studentId === s.id && b.status === 'OPEN')
