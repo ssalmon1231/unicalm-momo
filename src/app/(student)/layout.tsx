@@ -22,12 +22,19 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
       >
         <StudentShell>{children}</StudentShell>
       </div>
-      <p className="mx-auto mt-3 hidden max-w-[420px] px-2 text-center text-xs leading-relaxed text-slate-500 lg:block">
-        Bạn đang xem bản dành cho <b className="text-slate-700">sinh viên</b>. Xem phía ngân hàng:
-        <Link href="/workspace" className="mx-1 font-semibold text-pink-700 hover:underline">Quản trị</Link>
-        ·
-        <Link href="/split" className="mx-1 font-semibold text-pink-700 hover:underline">Demo 2 cột</Link>
-      </p>
+      <div className="mx-auto mt-3 hidden max-w-[400px] px-2 text-center text-xs leading-relaxed text-slate-500 lg:block">
+        <p>Bạn đang xem bản dành cho <b className="text-slate-700">sinh viên</b>.</p>
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <span>Xem phía ngân hàng:</span>
+          <Link href="/workspace" className="whitespace-nowrap font-semibold text-pink-700 hover:underline">
+            Quản trị
+          </Link>
+          <span aria-hidden className="text-slate-300">·</span>
+          <Link href="/split" className="whitespace-nowrap font-semibold text-pink-700 hover:underline">
+            Demo 2 cột
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }
